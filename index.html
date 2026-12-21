@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control de Guerra - #LGVYU8PV</title>
+  <title>CR PARAGUAYPE - Control de Guerra (#LGVYU8PV)</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -114,6 +114,12 @@
       border-color: #86efac;
       box-shadow: 0 0 12px rgba(34, 197, 94, 0.7);
     }
+    button.secondary.active-gray {
+      background: #475569;
+      color: #ffffff;
+      border-color: #94a3b8;
+      box-shadow: 0 0 12px rgba(148, 163, 184, 0.65);
+    }
 
     .cards {
       display: grid;
@@ -144,6 +150,8 @@
     th { background: #0f172a; color: #94a3b8; font-size: 0.78rem; text-transform: uppercase; }
     tr:last-child td { border-bottom: none; }
     tr.left-clan { opacity: 0.58; }
+    tr.clickable { cursor: pointer; }
+    tr.clickable:hover { background: rgba(56, 189, 248, 0.08); }
     .name-left { text-decoration: line-through; color: #94a3b8; }
     .badge {
       padding: 4px 9px;
@@ -161,6 +169,7 @@
     .text-ok { color: #4ade80; font-weight: 700; }
     .text-warn { color: #facc15; font-weight: 700; }
     .text-bad { color: #f87171; font-weight: 700; }
+    .text-muted { color: #94a3b8; font-weight: 700; }
     .dot {
       display: inline-block;
       padding: 2px 6px;
@@ -180,6 +189,87 @@
       font-size: 0.88rem;
     }
     .hidden { display: none; }
+
+    /* Modal de ficha individual */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-title { margin: 0; font-size: 1.25rem; color: #f8fafc; }
+    .modal-close {
+      background: #334155;
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .modal-stat {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .modal-stat h4 {
+      margin: 0;
+      font-size: 0.7rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    .modal-stat p {
+      margin: 5px 0 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .modal-wars {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+    .modal-war-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    .modal-war-row:last-child { border-bottom: none; }
+    .tap-hint {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.78rem;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -246,19 +336,21 @@
           </tbody>
         </table>
       </div>
+      <div class="tap-hint">Toca cualquier jugador para ver su ficha individual</div>
     </div>
 
     <!-- VISTA 2: CONTROL DE MÍNIMO (ÚLTIMAS 3 GUERRAS) -->
     <div id="vistaControl" class="hidden">
       <div class="controls">
         <button onclick="cargarTodo()">🔄 Actualizar</button>
-        <button id="btnCopyControl" class="whatsapp" onclick="copiarControlWhatsApp()">📋 Copiar rojo/amarillo</button>
+        <button id="btnCopyControl" class="whatsapp" onclick="copiarControlWhatsApp()">📋 Copiar rojo (3/3)</button>
       </div>
       <div class="controls">
         <button id="btnCtrlTodos" class="secondary active-blue" onclick="toggleFiltroControl('todos')">Todos</button>
         <button id="btnCtrlRojo" class="secondary" onclick="toggleFiltroControl('rojo')">Solo Rojo (3/3)</button>
         <button id="btnCtrlAmarillo" class="secondary" onclick="toggleFiltroControl('amarillo')">Amarillo (1-2)</button>
         <button id="btnCtrlVerde" class="secondary" onclick="toggleFiltroControl('verde')">Verde (0)</button>
+        <button id="btnCtrlSinDatos" class="secondary" onclick="toggleFiltroControl('sindatos')">Sin datos</button>
       </div>
       <div class="controls">
         <div class="select-wrap">
@@ -270,7 +362,7 @@
         <div class="card"><h3>🔴 3 Faltas (Rojo)</h3><p id="ctrlRed" style="color:#f87171">-</p></div>
         <div class="card"><h3>🟡 1-2 Faltas (Amarillo)</h3><p id="ctrlYellow" style="color:#facc15">-</p></div>
         <div class="card"><h3>🟢 Cumplieron (Verde)</h3><p id="ctrlGreen" style="color:#4ade80">-</p></div>
-        <div class="card"><h3>Ventana</h3><p style="font-size:1.05rem;">Últimas 3</p></div>
+        <div class="card"><h3>❔ Sin datos (&lt;3)</h3><p id="ctrlNoData" style="color:#94a3b8">-</p></div>
       </div>
 
       <div class="table-wrap">
@@ -289,6 +381,7 @@
           </tbody>
         </table>
       </div>
+      <div class="tap-hint">Toca cualquier jugador para ver su ficha individual</div>
     </div>
 
     <!-- VISTA 3: ACUMULADO DE GUERRAS PASADAS -->
@@ -337,6 +430,41 @@
           </tbody>
         </table>
       </div>
+      <div class="tap-hint">Toca cualquier jugador para ver su ficha individual</div>
+    </div>
+  </div>
+
+  <!-- MODAL FICHA INDIVIDUAL -->
+  <div id="playerModal" class="modal-backdrop hidden" onclick="if (event.target === this) cerrarModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="mName">Jugador</h2>
+          <div id="mClanStatus" style="margin-top:6px;"></div>
+        </div>
+        <button class="modal-close" onclick="cerrarModal()">✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="modal-stat">
+          <h4>Estado (3 Sem.)</h4>
+          <p id="mStateBadge" style="font-size:0.95rem;">-</p>
+        </div>
+        <div class="modal-stat">
+          <h4>Faltas (3 Sem.)</h4>
+          <p id="mFaltas">-</p>
+        </div>
+        <div class="modal-stat">
+          <h4>Promedio (3 Sem.)</h4>
+          <p id="mPromedio">-</p>
+        </div>
+        <div class="modal-stat">
+          <h4>Cumplimiento</h4>
+          <p id="mPct">-</p>
+        </div>
+      </div>
+
+      <div class="modal-wars" id="mWarsList"></div>
     </div>
   </div>
 
@@ -351,9 +479,8 @@
     let controlGlobal = [];
     let miembrosActualesSet = new Set();
     let guerrasAnalizadasCount = 0;
-    let nombreClanGlobal = "Clan";
+    let nombreClanGlobal = "CR PARAGUAYPE";
 
-    // Ahora son Sets para permitir múltiples filtros encendidos a la vez
     let filtrosActual = new Set();   // vacío = Todos
     let filtrosControl = new Set();  // vacío = Todos
 
@@ -389,6 +516,23 @@
         : `<span class="badge out">🚪 Salió</span>`;
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function clasificarJugador3Sem(j) {
+      const jugadas = j.resultados.filter(pts => pts !== null).length;
+      if (jugadas < 3) return "sindatos";
+      if (j.faltas >= 3) return "rojo";
+      if (j.faltas >= 1) return "amarillo";
+      return "verde";
+    }
+
     async function cargarTodo() {
       const errorBox = document.getElementById("errorBox");
       errorBox.style.display = "none";
@@ -421,13 +565,15 @@
         const clan = dataActual.clan;
         nombreClanGlobal = clan.name;
 
+        const ahora = new Date();
+        const fechaHora = `${ahora.toLocaleDateString()} ${ahora.toLocaleTimeString()}`;
+
         document.getElementById("clanName").textContent = `⚔️ ${clan.name}`;
         document.getElementById("totalFame").textContent = clan.fame.toLocaleString();
         document.getElementById("statusText").textContent =
-          `Actualizado: ${new Date().toLocaleTimeString()} · ${miembrosActualesSet.size} miembros activos`;
+          `Actualizado: ${fechaHora} · ${miembrosActualesSet.size} miembros activos`;
 
         jugadoresGlobal = (clan.participants || []).slice();
-
         renderTablaActual();
 
         if (resLog.ok) {
@@ -496,7 +642,8 @@
       }
 
       lista.forEach((j, idx) => {
-        const estaEnClan = miembrosActualesSet.has((j.tag || "").toUpperCase());
+        const tagUp = (j.tag || "").toUpperCase();
+        const estaEnClan = miembrosActualesSet.has(tagUp);
         const ataquesHoy = j.decksUsedToday ?? 0;
         let estadoHtml = "";
 
@@ -511,10 +658,11 @@
         }
 
         const tr = document.createElement("tr");
-        if (!estaEnClan) tr.className = "left-clan";
+        tr.className = "clickable" + (!estaEnClan ? " left-clan" : "");
+        tr.onclick = () => abrirFichaJugador(tagUp, j.name);
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td class="${!estaEnClan ? 'name-left' : ''}"><strong>${j.name}</strong></td>
+          <td class="${!estaEnClan ? 'name-left' : ''}"><strong>${escapeHtml(j.name)}</strong></td>
           <td>${badgeClan(estaEnClan)}</td>
           <td>${ataquesHoy} / 4</td>
           <td>${j.fame.toLocaleString()}</td>
@@ -556,11 +704,18 @@
         });
       });
 
-      controlGlobal = Object.values(mapa).sort((a, b) => b.faltas - a.faltas || a.name.localeCompare(b.name));
+      const orden = { rojo: 0, amarillo: 1, sindatos: 2, verde: 3 };
+      controlGlobal = Object.values(mapa).sort((a, b) => {
+        const ca = orden[clasificarJugador3Sem(a)];
+        const cb = orden[clasificarJugador3Sem(b)];
+        if (ca !== cb) return ca - cb;
+        return b.faltas - a.faltas || a.name.localeCompare(b.name);
+      });
 
-      document.getElementById("ctrlRed").textContent = controlGlobal.filter(j => j.faltas >= 3).length;
-      document.getElementById("ctrlYellow").textContent = controlGlobal.filter(j => j.faltas === 1 || j.faltas === 2).length;
-      document.getElementById("ctrlGreen").textContent = controlGlobal.filter(j => j.faltas === 0).length;
+      document.getElementById("ctrlRed").textContent = controlGlobal.filter(j => clasificarJugador3Sem(j) === "rojo").length;
+      document.getElementById("ctrlYellow").textContent = controlGlobal.filter(j => clasificarJugador3Sem(j) === "amarillo").length;
+      document.getElementById("ctrlGreen").textContent = controlGlobal.filter(j => clasificarJugador3Sem(j) === "verde").length;
+      document.getElementById("ctrlNoData").textContent = controlGlobal.filter(j => clasificarJugador3Sem(j) === "sindatos").length;
 
       renderControl3Guerras();
     }
@@ -577,15 +732,17 @@
       document.getElementById("btnCtrlRojo").className = "secondary" + (filtrosControl.has('rojo') ? " active-red" : "");
       document.getElementById("btnCtrlAmarillo").className = "secondary" + (filtrosControl.has('amarillo') ? " active-yellow" : "");
       document.getElementById("btnCtrlVerde").className = "secondary" + (filtrosControl.has('verde') ? " active-green" : "");
+      document.getElementById("btnCtrlSinDatos").className = "secondary" + (filtrosControl.has('sindatos') ? " active-gray" : "");
 
       const btnCopy = document.getElementById("btnCopyControl");
       if (filtrosControl.size === 0) {
-        btnCopy.textContent = "📋 Copiar rojo/amarillo";
+        btnCopy.textContent = "📋 Copiar rojo (3/3)";
       } else {
         const nombres = [];
         if (filtrosControl.has('rojo')) nombres.push("rojo");
         if (filtrosControl.has('amarillo')) nombres.push("amarillo");
         if (filtrosControl.has('verde')) nombres.push("verde");
+        if (filtrosControl.has('sindatos')) nombres.push("sin datos");
         btnCopy.textContent = "📋 Copiar " + nombres.join("/");
       }
 
@@ -598,10 +755,7 @@
 
       const lista = controlGlobal.filter(j => {
         if (filtrosControl.size === 0) return true;
-        if (filtrosControl.has('rojo') && j.faltas >= 3) return true;
-        if (filtrosControl.has('amarillo') && (j.faltas === 1 || j.faltas === 2)) return true;
-        if (filtrosControl.has('verde') && j.faltas === 0) return true;
-        return false;
+        return filtrosControl.has(clasificarJugador3Sem(j));
       });
 
       if (lista.length === 0) {
@@ -610,14 +764,20 @@
       }
 
       lista.forEach(j => {
+        const cat = clasificarJugador3Sem(j);
+        const jugadas = j.resultados.filter(pts => pts !== null).length;
+
         let claseTexto = "text-ok";
         let badge = `<span class="badge ok">✅ Cumple</span>`;
-        if (j.faltas >= 3) {
+        if (cat === "rojo") {
           claseTexto = "text-bad";
           badge = `<span class="badge bad">🚨 3 seguidas</span>`;
-        } else if (j.faltas >= 1) {
+        } else if (cat === "amarillo") {
           claseTexto = "text-warn";
           badge = `<span class="badge warn">⚠️ ${j.faltas} falta(s)</span>`;
+        } else if (cat === "sindatos") {
+          claseTexto = "text-muted";
+          badge = `<span class="badge out">❔ Sin datos (${jugadas}/3)</span>`;
         }
 
         const detalles = j.resultados.map((pts, i) => {
@@ -627,11 +787,12 @@
         }).join("");
 
         const tr = document.createElement("tr");
-        if (!j.enClan) tr.className = "left-clan";
+        tr.className = "clickable" + (!j.enClan ? " left-clan" : "");
+        tr.onclick = () => abrirFichaJugador(j.tag, j.name);
         tr.innerHTML = `
-          <td class="${!j.enClan ? 'name-left' : claseTexto}">${j.name}</td>
+          <td class="${!j.enClan ? 'name-left' : claseTexto}">${escapeHtml(j.name)}</td>
           <td>${badgeClan(j.enClan)}</td>
-          <td><strong>${j.faltas} / 3</strong></td>
+          <td><strong>${j.faltas} / ${jugadas}</strong></td>
           <td>${detalles}</td>
           <td>${badge}</td>
         `;
@@ -660,6 +821,7 @@
 
           if (!mapa[tagUp]) {
             mapa[tagUp] = {
+              tag: tagUp,
               name: p.name,
               enClan: miembrosActualesSet.has(tagUp),
               guerras: 0,
@@ -695,10 +857,11 @@
         const clase = pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad";
 
         const tr = document.createElement("tr");
-        if (!j.enClan) tr.className = "left-clan";
+        tr.className = "clickable" + (!j.enClan ? " left-clan" : "");
+        tr.onclick = () => abrirFichaJugador(j.tag, j.name);
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td class="${!j.enClan ? 'name-left' : ''}"><strong>${j.name}</strong></td>
+          <td class="${!j.enClan ? 'name-left' : ''}"><strong>${escapeHtml(j.name)}</strong></td>
           <td>${badgeClan(j.enClan)}</td>
           <td>${j.guerras}</td>
           <td><strong>${j.totalFame.toLocaleString()}</strong></td>
@@ -707,6 +870,62 @@
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    function abrirFichaJugador(tagUp, fallbackName) {
+      const estaEnClan = miembrosActualesSet.has(tagUp);
+      const ctrl = controlGlobal.find(j => j.tag === tagUp);
+      const resultados = [null, null, null];
+      let faltas = 0;
+      let jugadas = 0;
+      let suma = 0;
+      let cumplidas = 0;
+
+      const tagObjetivo = CLAN_TAG.toUpperCase();
+      guerrasLogRaw.slice(0, 3).forEach((guerra, gIdx) => {
+        const standing = (guerra.standings || []).find(
+          s => s.clan && s.clan.tag.toUpperCase() === tagObjetivo
+        );
+        if (!standing || !standing.clan.participants) return;
+        const p = standing.clan.participants.find(x => (x.tag || "").toUpperCase() === tagUp);
+        if (p) {
+          resultados[gIdx] = p.fame;
+          jugadas++;
+          suma += p.fame;
+          if (p.fame >= MINIMO_PUNTOS) cumplidas++;
+          else faltas++;
+        }
+      });
+
+      const nombre = (ctrl && ctrl.name) || fallbackName || tagUp;
+      document.getElementById("mName").textContent = nombre;
+      document.getElementById("mClanStatus").innerHTML = badgeClan(estaEnClan);
+
+      let badgeHtml = `<span class="badge out">❔ Sin datos</span>`;
+      if (jugadas === 3) {
+        if (faltas >= 3) badgeHtml = `<span class="badge bad">🚨 Rojo</span>`;
+        else if (faltas >= 1) badgeHtml = `<span class="badge warn">⚠️ Amarillo</span>`;
+        else badgeHtml = `<span class="badge ok">✅ Verde</span>`;
+      }
+      document.getElementById("mStateBadge").innerHTML = badgeHtml;
+      document.getElementById("mFaltas").textContent = jugadas > 0 ? `${faltas} / ${jugadas}` : "-";
+      document.getElementById("mPromedio").textContent = jugadas > 0 ? Math.round(suma / jugadas).toLocaleString() : "-";
+      document.getElementById("mPct").textContent = jugadas > 0 ? `${Math.round((cumplidas / jugadas) * 100)}%` : "-";
+
+      const labels = ["Semana 1 (Más reciente)", "Semana 2", "Semana 3 (Más vieja)"];
+      document.getElementById("mWarsList").innerHTML = resultados.map((pts, i) => {
+        if (pts === null) {
+          return `<div class="modal-war-row"><span>${labels[i]}</span><span style="color:#94a3b8;">Sin registro</span></div>`;
+        }
+        const ok = pts >= MINIMO_PUNTOS;
+        return `<div class="modal-war-row"><span>${labels[i]}</span><span class="${ok ? 'text-ok' : 'text-bad'}">${pts.toLocaleString()} pts</span></div>`;
+      }).join("");
+
+      document.getElementById("playerModal").classList.remove("hidden");
+    }
+
+    function cerrarModal() {
+      document.getElementById("playerModal").classList.add("hidden");
     }
 
     function copiarWhatsApp() {
@@ -743,19 +962,15 @@
       let titulo = "";
 
       if (filtrosControl.size === 0) {
-        lista = controlGlobal.filter(j => j.faltas >= 1);
-        titulo = `🚨 *Control Mínimo (${MINIMO_PUNTOS} pts) - Últimas 3 guerras*`;
+        lista = controlGlobal.filter(j => clasificarJugador3Sem(j) === "rojo");
+        titulo = `🚨 *Candidatos a expulsión (3/3 faltas < ${MINIMO_PUNTOS} pts) - ${nombreClanGlobal}*`;
       } else {
-        lista = controlGlobal.filter(j => {
-          if (filtrosControl.has('rojo') && j.faltas >= 3) return true;
-          if (filtrosControl.has('amarillo') && (j.faltas === 1 || j.faltas === 2)) return true;
-          if (filtrosControl.has('verde') && j.faltas === 0) return true;
-          return false;
-        });
+        lista = controlGlobal.filter(j => filtrosControl.has(clasificarJugador3Sem(j)));
         const partes = [];
         if (filtrosControl.has('rojo')) partes.push("Rojo");
         if (filtrosControl.has('amarillo')) partes.push("Amarillo");
         if (filtrosControl.has('verde')) partes.push("Verde");
+        if (filtrosControl.has('sindatos')) partes.push("Sin datos");
         titulo = `🚨 *${partes.join(" / ")} - ${nombreClanGlobal}*`;
       }
 
@@ -766,9 +981,11 @@
 
       let texto = `${titulo}\n\n`;
       lista.forEach(j => {
-        const icono = j.faltas >= 3 ? "🔴" : j.faltas >= 1 ? "🟡" : "🟢";
+        const cat = clasificarJugador3Sem(j);
+        const jugadas = j.resultados.filter(pts => pts !== null).length;
+        const icono = cat === "rojo" ? "🔴" : cat === "amarillo" ? "🟡" : cat === "verde" ? "🟢" : "❔";
         const estadoClan = j.enClan ? "" : " (Salió)";
-        texto += `${icono} ${j.name}${estadoClan} — ${j.faltas}/3 faltas\n`;
+        texto += `${icono} ${j.name}${estadoClan} — ${j.faltas}/${jugadas} faltas\n`;
       });
 
       navigator.clipboard.writeText(texto).then(() => {
