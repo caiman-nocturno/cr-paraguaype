@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Guerra - #LGVYU8PV</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 16px;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    h1 { text-align: center; margin-bottom: 4px; color: #38bdf8; font-size: 1.55rem; }
+    .subtitle { text-align: center; color: #94a3b8; margin-bottom: 12px; font-size: 0.9rem; }
+    .day-banner {
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .day-war { background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; color: #fde047; }
+    .day-train { background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #7dd3fc; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .tab-btn.active {
+      background: #0284c7;
+      color: white;
+      border-color: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    button {
+      background: #0284c7;
+      color: white;
+      border: 1px solid transparent;
+      padding: 9px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+    }
+    button.whatsapp { background: #16a34a; }
+    button.secondary { background: #334155; color: #e2e8f0; border-color: #475569; }
+
+    button.secondary.active-blue {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+    }
+    button.secondary.active-red {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #fca5a5;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+    }
+    button.secondary.active-yellow {
+      background: #ca8a04;
+      color: #ffffff;
+      border-color: #fde047;
+      box-shadow: 0 0 12px rgba(234, 179, 8, 0.7);
+    }
+    button.secondary.active-green {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #86efac;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.7);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 600px) {
+      .cards { grid-template-columns: repeat(4, 1fr); }
+    }
+    .card {
+      background: #1e293b;
+      padding: 13px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid #334155;
+    }
+    .card h3 { margin: 0; font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; }
+    .card p { margin: 6px 0 0; font-size: 1.35rem; font-weight: 700; }
+    .table-wrap {
+      overflow-x: auto;
+      background: #1e293b;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 560px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #334155; font-size: 0.9rem; }
+    th { background: #0f172a; color: #94a3b8; font-size: 0.78rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: none; }
+    tr.left-clan { opacity: 0.58; }
+    .name-left { text-decoration: line-through; color: #94a3b8; }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .warn { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+    .bad { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .info { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+    .out { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid #475569; }
+    .text-ok { color: #4ade80; font-weight: 700; }
+    .text-warn { color: #facc15; font-weight: 700; }
+    .text-bad { color: #f87171; font-weight: 700; }
+    .dot {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+    .error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+      font-size: 0.88rem;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="clanName">Cargando clan...</h1>
+    <div class="subtitle" id="statusText">Actualizando datos de guerra, miembros e historial</div>
+    <div id="dayBanner" class="day-banner day-train">Verificando día de guerra...</div>
+
+    <div class="error" id="errorBox"></div>
+
+    <div class="tabs">
+      <button id="tabActual" class="tab-btn active" onclick="cambiarVista('actual')">⚔️ Guerra Actual</button>
+      <button id="tabControl" class="tab-btn" onclick="cambiarVista('control')">🚨 Control Mínimo (3 Sem.)</button>
+      <button id="tabHistorial" class="tab-btn" onclick="cambiarVista('historial')">🏆 Acumulado Pasadas</button>
+    </div>
+
+    <!-- VISTA 1: GUERRA ACTUAL -->
+    <div id="vistaActual">
+      <div class="controls">
+        <button onclick="cargarTodo()">🔄 Actualizar</button>
+        <button class="whatsapp" onclick="copiarWhatsApp()">📋 Copiar faltantes de ataque</button>
+      </div>
+      <div class="controls">
+        <button id="btnActTodos" class="secondary active-blue" onclick="toggleFiltroActual('todos')">Todos</button>
+        <button id="btnActPendientes" class="secondary" onclick="toggleFiltroActual('pendientes')">Pendientes / Bajo</button>
+        <button id="btnActCumplieron" class="secondary" onclick="toggleFiltroActual('cumplieron')">Cumplieron</button>
+      </div>
+      <div class="controls">
+        <div class="select-wrap">
+          <label for="sortActual">Ordenar por:</label>
+          <select id="sortActual" onchange="renderTablaActual()">
+            <option value="pts_desc">Puntos: Mayor a menor</option>
+            <option value="pts_asc">Puntos: Menor a mayor</option>
+            <option value="atk_desc">Ataques: 4/4 → 0/4</option>
+            <option value="atk_asc">Ataques: 0/4 → 4/4</option>
+          </select>
+        </div>
+        <div class="select-wrap">
+          <label><input type="checkbox" id="onlyMembersActual" onchange="renderTablaActual()" checked /> Solo en el clan</label>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><h3>Puntos Clan</h3><p id="totalFame">-</p></div>
+        <div class="card"><h3>Cumplieron</h3><p id="countOk" style="color:#4ade80">-</p></div>
+        <div class="card"><h3>Pendientes</h3><p id="countPending" style="color:#facc15">-</p></div>
+        <div class="card"><h3>Mínimo</h3><p id="minLabel">2,000</p></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jugador</th>
+              <th>En Clan</th>
+              <th>Ataques Hoy</th>
+              <th>Puntos</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="6" style="text-align:center;">Cargando jugadores...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- VISTA 2: CONTROL DE MÍNIMO (ÚLTIMAS 3 GUERRAS) -->
+    <div id="vistaControl" class="hidden">
+      <div class="controls">
+        <button onclick="cargarTodo()">🔄 Actualizar</button>
+        <button id="btnCopyControl" class="whatsapp" onclick="copiarControlWhatsApp()">📋 Copiar rojo/amarillo</button>
+      </div>
+      <div class="controls">
+        <button id="btnCtrlTodos" class="secondary active-blue" onclick="toggleFiltroControl('todos')">Todos</button>
+        <button id="btnCtrlRojo" class="secondary" onclick="toggleFiltroControl('rojo')">Solo Rojo (3/3)</button>
+        <button id="btnCtrlAmarillo" class="secondary" onclick="toggleFiltroControl('amarillo')">Amarillo (1-2)</button>
+        <button id="btnCtrlVerde" class="secondary" onclick="toggleFiltroControl('verde')">Verde (0)</button>
+      </div>
+      <div class="controls">
+        <div class="select-wrap">
+          <label><input type="checkbox" id="onlyMembersControl" onchange="procesarControl3Guerras()" checked /> Solo miembros actuales</label>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card"><h3>🔴 3 Faltas (Rojo)</h3><p id="ctrlRed" style="color:#f87171">-</p></div>
+        <div class="card"><h3>🟡 1-2 Faltas (Amarillo)</h3><p id="ctrlYellow" style="color:#facc15">-</p></div>
+        <div class="card"><h3>🟢 Cumplieron (Verde)</h3><p id="ctrlGreen" style="color:#4ade80">-</p></div>
+        <div class="card"><h3>Ventana</h3><p style="font-size:1.05rem;">Últimas 3</p></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jugador</th>
+              <th>En Clan</th>
+              <th>Faltas (&lt;2000)</th>
+              <th>Últimas 3 Guerras (Reciente → Vieja)</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="ctrlTableBody">
+            <tr><td colspan="5" style="text-align:center;">Cargando control de 3 guerras...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- VISTA 3: ACUMULADO DE GUERRAS PASADAS -->
+    <div id="vistaHistorial" class="hidden">
+      <div class="controls">
+        <div class="select-wrap">
+          <label for="limitWars">Ver últimas:</label>
+          <select id="limitWars" onchange="renderHistorial()">
+            <option value="1">1 guerra</option>
+            <option value="2">2 guerras</option>
+            <option value="3" selected>3 guerras</option>
+            <option value="4">4 guerras</option>
+            <option value="5">5 guerras</option>
+            <option value="99">Todas (máx. 10)</option>
+          </select>
+        </div>
+        <div class="select-wrap">
+          <label><input type="checkbox" id="onlyMembersHist" onchange="renderHistorial()" checked /> Solo miembros actuales</label>
+        </div>
+        <button onclick="cargarTodo()">🔄 Actualizar</button>
+        <button class="whatsapp" onclick="copiarResumenHistorial()">📋 Copiar rendimiento</button>
+      </div>
+
+      <div class="cards">
+        <div class="card"><h3>Guerras Analizadas</h3><p id="histWars">-</p></div>
+        <div class="card"><h3>Mínimo x Guerra</h3><p>2,000</p></div>
+        <div class="card"><h3>Líder del Período</h3><p id="histTop" style="font-size:1rem; color:#4ade80">-</p></div>
+        <div class="card"><h3>Jugadores</h3><p id="histPlayers">-</p></div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jugador</th>
+              <th>En Clan</th>
+              <th>Guerras</th>
+              <th>Puntos Acum.</th>
+              <th>Promedio</th>
+              <th>Cumplió (≥2000)</th>
+            </tr>
+          </thead>
+          <tbody id="histTableBody">
+            <tr><td colspan="7" style="text-align:center;">Cargando historial...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CLAN_TAG = "#LGVYU8PV";
+    const API_TOKEN = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiIsImtpZCI6IjI4YTMxOGY3LTAwMDAtYTFlYi03ZmExLTJjNzQzM2M2Y2NhNSJ9.eyJpc3MiOiJzdXBlcmNlbGwiLCJhdWQiOiJzdXBlcmNlbGw6Z2FtZWFwaSIsImp0aSI6IjUzNWM5NWVhLTAyZjctNDI2MC05OWVmLTEyMGUxMjg2YTFlMiIsImlhdCI6MTc5Nzg4MjMyNSwic3ViIjoiZGV2ZWxvcGVyLzc0ZWUzMThjLWZlNWMtNDhhOC1iNDgwLTNiMGNmOTVlYzAxMCIsInNjb3BlcyI6WyJyb3lhbGUiXSwibGltaXRzIjpbeyJ0aWVyIjoiZGV2ZWxvcGVyL3NpbHZlciIsInR5cGUiOiJ0aHJvdHRsaW5nIn0seyJjaWRycyI6WyI0NS43OS4yMTguNzkiXSwidHlwZSI6ImNsaWVudCJ9XX0.Kn56q-DJRnpoLRq89Ssyawn41qbzsh-iHkhBSqcTRV9V4Gm-p0i3ahXp3jQro4tQqBAAvj_LRhoh3luFUuMuZQ";
+    const MINIMO_PUNTOS = 2000;
+
+    let jugadoresGlobal = [];
+    let guerrasLogRaw = [];
+    let historialGlobal = [];
+    let controlGlobal = [];
+    let miembrosActualesSet = new Set();
+    let guerrasAnalizadasCount = 0;
+    let nombreClanGlobal = "Clan";
+
+    // Ahora son Sets para permitir múltiples filtros encendidos a la vez
+    let filtrosActual = new Set();   // vacío = Todos
+    let filtrosControl = new Set();  // vacío = Todos
+
+    function actualizarBannerDia() {
+      const hoy = new Date();
+      const dia = hoy.getDay();
+      const nombres = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+      const banner = document.getElementById("dayBanner");
+      const esDiaGuerra = (dia === 4 || dia === 5 || dia === 6 || dia === 0);
+
+      if (esDiaGuerra) {
+        banner.className = "day-banner day-war";
+        banner.textContent = `⚔️ Hoy es ${nombres[dia]} — ¡DÍA DE BATALLA ACTIVO! (Ataques: Jueves a Domingo)`;
+      } else {
+        banner.className = "day-banner day-train";
+        banner.textContent = `🛡️ Hoy es ${nombres[dia]} — Días de entrenamiento (Ataques oficiales: Jueves a Domingo)`;
+      }
+      return esDiaGuerra;
+    }
+
+    function cambiarVista(vista) {
+      document.getElementById("vistaActual").classList.toggle("hidden", vista !== 'actual');
+      document.getElementById("vistaControl").classList.toggle("hidden", vista !== 'control');
+      document.getElementById("vistaHistorial").classList.toggle("hidden", vista !== 'historial');
+      document.getElementById("tabActual").classList.toggle("active", vista === 'actual');
+      document.getElementById("tabControl").classList.toggle("active", vista === 'control');
+      document.getElementById("tabHistorial").classList.toggle("active", vista === 'historial');
+    }
+
+    function badgeClan(estaEnClan) {
+      return estaEnClan
+        ? `<span class="badge ok">✅ En clan</span>`
+        : `<span class="badge out">🚪 Salió</span>`;
+    }
+
+    async function cargarTodo() {
+      const errorBox = document.getElementById("errorBox");
+      errorBox.style.display = "none";
+      actualizarBannerDia();
+      document.getElementById("statusText").textContent = "Consultando API de Clash Royale...";
+
+      const tagLimpio = encodeURIComponent(CLAN_TAG.toUpperCase());
+      const headers = { "Authorization": `Bearer ${API_TOKEN}` };
+
+      try {
+        const [resActual, resLog, resMembers] = await Promise.all([
+          fetch(`https://proxy.royaleapi.dev/v1/clans/${tagLimpio}/currentriverrace`, { headers }),
+          fetch(`https://proxy.royaleapi.dev/v1/clans/${tagLimpio}/riverracelog`, { headers }),
+          fetch(`https://proxy.royaleapi.dev/v1/clans/${tagLimpio}/members`, { headers })
+        ]);
+
+        if (!resActual.ok) {
+          throw new Error(`Error ${resActual.status} al cargar la guerra actual. Revisa tu Token e IP.`);
+        }
+
+        miembrosActualesSet = new Set();
+        if (resMembers.ok) {
+          const dataMembers = await resMembers.json();
+          (dataMembers.items || []).forEach(m => {
+            if (m.tag) miembrosActualesSet.add(m.tag.toUpperCase());
+          });
+        }
+
+        const dataActual = await resActual.json();
+        const clan = dataActual.clan;
+        nombreClanGlobal = clan.name;
+
+        document.getElementById("clanName").textContent = `⚔️ ${clan.name}`;
+        document.getElementById("totalFame").textContent = clan.fame.toLocaleString();
+        document.getElementById("statusText").textContent =
+          `Actualizado: ${new Date().toLocaleTimeString()} · ${miembrosActualesSet.size} miembros activos`;
+
+        jugadoresGlobal = (clan.participants || []).slice();
+
+        renderTablaActual();
+
+        if (resLog.ok) {
+          const dataLog = await resLog.json();
+          guerrasLogRaw = dataLog.items || [];
+          procesarControl3Guerras();
+          renderHistorial();
+        }
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.style.display = "block";
+        document.getElementById("statusText").textContent = "No se pudo conectar.";
+      }
+    }
+
+    function toggleFiltroActual(tipo) {
+      if (tipo === 'todos') {
+        filtrosActual.clear();
+      } else {
+        if (filtrosActual.has(tipo)) filtrosActual.delete(tipo);
+        else filtrosActual.add(tipo);
+      }
+
+      document.getElementById("btnActTodos").className = "secondary" + (filtrosActual.size === 0 ? " active-blue" : "");
+      document.getElementById("btnActPendientes").className = "secondary" + (filtrosActual.has('pendientes') ? " active-yellow" : "");
+      document.getElementById("btnActCumplieron").className = "secondary" + (filtrosActual.has('cumplieron') ? " active-green" : "");
+      renderTablaActual();
+    }
+
+    function renderTablaActual() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+      const esDiaGuerra = actualizarBannerDia();
+      const sortMode = document.getElementById("sortActual").value;
+      const soloMiembros = document.getElementById("onlyMembersActual").checked;
+
+      const base = soloMiembros
+        ? jugadoresGlobal.filter(j => miembrosActualesSet.has((j.tag || "").toUpperCase()))
+        : jugadoresGlobal;
+
+      const cumplieron = base.filter(j => j.fame >= MINIMO_PUNTOS).length;
+      const pendientes = base.length - cumplieron;
+      document.getElementById("countOk").textContent = cumplieron;
+      document.getElementById("countPending").textContent = pendientes;
+
+      let lista = base.filter(j => {
+        if (filtrosActual.size === 0) return true;
+        if (filtrosActual.has('cumplieron') && j.fame >= MINIMO_PUNTOS) return true;
+        if (filtrosActual.has('pendientes') && j.fame < MINIMO_PUNTOS) return true;
+        return false;
+      });
+
+      lista.sort((a, b) => {
+        const atkA = a.decksUsedToday ?? 0;
+        const atkB = b.decksUsedToday ?? 0;
+        if (sortMode === 'pts_desc') return b.fame - a.fame;
+        if (sortMode === 'pts_asc') return a.fame - b.fame;
+        if (sortMode === 'atk_desc') return atkB - atkA || b.fame - a.fame;
+        if (sortMode === 'atk_asc') return atkA - atkB || a.fame - b.fame;
+        return 0;
+      });
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No hay jugadores en este filtro.</td></tr>`;
+        return;
+      }
+
+      lista.forEach((j, idx) => {
+        const estaEnClan = miembrosActualesSet.has((j.tag || "").toUpperCase());
+        const ataquesHoy = j.decksUsedToday ?? 0;
+        let estadoHtml = "";
+
+        if (j.fame >= MINIMO_PUNTOS) {
+          estadoHtml = `<span class="badge ok">✅ Cumplió</span>`;
+        } else if (!esDiaGuerra) {
+          estadoHtml = `<span class="badge info">🛡️ Entrenamiento</span>`;
+        } else if (ataquesHoy < 4) {
+          estadoHtml = `<span class="badge warn">⏳ Pendiente (${4 - ataquesHoy})</span>`;
+        } else {
+          estadoHtml = `<span class="badge bad">❌ No llegó</span>`;
+        }
+
+        const tr = document.createElement("tr");
+        if (!estaEnClan) tr.className = "left-clan";
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td class="${!estaEnClan ? 'name-left' : ''}"><strong>${j.name}</strong></td>
+          <td>${badgeClan(estaEnClan)}</td>
+          <td>${ataquesHoy} / 4</td>
+          <td>${j.fame.toLocaleString()}</td>
+          <td>${estadoHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function procesarControl3Guerras() {
+      const ultimas3 = guerrasLogRaw.slice(0, 3);
+      const tagObjetivo = CLAN_TAG.toUpperCase();
+      const soloMiembros = document.getElementById("onlyMembersControl").checked;
+      const mapa = {};
+
+      ultimas3.forEach((guerra, gIdx) => {
+        const standing = (guerra.standings || []).find(
+          s => s.clan && s.clan.tag.toUpperCase() === tagObjetivo
+        );
+        if (!standing || !standing.clan.participants) return;
+
+        standing.clan.participants.forEach(p => {
+          const tagUp = (p.tag || "").toUpperCase();
+          if (soloMiembros && !miembrosActualesSet.has(tagUp)) return;
+
+          if (!mapa[tagUp]) {
+            mapa[tagUp] = {
+              tag: tagUp,
+              name: p.name,
+              enClan: miembrosActualesSet.has(tagUp),
+              faltas: 0,
+              resultados: [null, null, null]
+            };
+          }
+          mapa[tagUp].resultados[gIdx] = p.fame;
+          if (p.fame < MINIMO_PUNTOS) {
+            mapa[tagUp].faltas += 1;
+          }
+        });
+      });
+
+      controlGlobal = Object.values(mapa).sort((a, b) => b.faltas - a.faltas || a.name.localeCompare(b.name));
+
+      document.getElementById("ctrlRed").textContent = controlGlobal.filter(j => j.faltas >= 3).length;
+      document.getElementById("ctrlYellow").textContent = controlGlobal.filter(j => j.faltas === 1 || j.faltas === 2).length;
+      document.getElementById("ctrlGreen").textContent = controlGlobal.filter(j => j.faltas === 0).length;
+
+      renderControl3Guerras();
+    }
+
+    function toggleFiltroControl(tipo) {
+      if (tipo === 'todos') {
+        filtrosControl.clear();
+      } else {
+        if (filtrosControl.has(tipo)) filtrosControl.delete(tipo);
+        else filtrosControl.add(tipo);
+      }
+
+      document.getElementById("btnCtrlTodos").className = "secondary" + (filtrosControl.size === 0 ? " active-blue" : "");
+      document.getElementById("btnCtrlRojo").className = "secondary" + (filtrosControl.has('rojo') ? " active-red" : "");
+      document.getElementById("btnCtrlAmarillo").className = "secondary" + (filtrosControl.has('amarillo') ? " active-yellow" : "");
+      document.getElementById("btnCtrlVerde").className = "secondary" + (filtrosControl.has('verde') ? " active-green" : "");
+
+      const btnCopy = document.getElementById("btnCopyControl");
+      if (filtrosControl.size === 0) {
+        btnCopy.textContent = "📋 Copiar rojo/amarillo";
+      } else {
+        const nombres = [];
+        if (filtrosControl.has('rojo')) nombres.push("rojo");
+        if (filtrosControl.has('amarillo')) nombres.push("amarillo");
+        if (filtrosControl.has('verde')) nombres.push("verde");
+        btnCopy.textContent = "📋 Copiar " + nombres.join("/");
+      }
+
+      renderControl3Guerras();
+    }
+
+    function renderControl3Guerras() {
+      const tbody = document.getElementById("ctrlTableBody");
+      tbody.innerHTML = "";
+
+      const lista = controlGlobal.filter(j => {
+        if (filtrosControl.size === 0) return true;
+        if (filtrosControl.has('rojo') && j.faltas >= 3) return true;
+        if (filtrosControl.has('amarillo') && (j.faltas === 1 || j.faltas === 2)) return true;
+        if (filtrosControl.has('verde') && j.faltas === 0) return true;
+        return false;
+      });
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No hay jugadores en este filtro.</td></tr>`;
+        return;
+      }
+
+      lista.forEach(j => {
+        let claseTexto = "text-ok";
+        let badge = `<span class="badge ok">✅ Cumple</span>`;
+        if (j.faltas >= 3) {
+          claseTexto = "text-bad";
+          badge = `<span class="badge bad">🚨 3 seguidas</span>`;
+        } else if (j.faltas >= 1) {
+          claseTexto = "text-warn";
+          badge = `<span class="badge warn">⚠️ ${j.faltas} falta(s)</span>`;
+        }
+
+        const detalles = j.resultados.map((pts, i) => {
+          if (pts === null) return `<span class="dot" style="background:#334155;color:#94a3b8;">S${i+1}: -</span>`;
+          const ok = pts >= MINIMO_PUNTOS;
+          return `<span class="dot ${ok ? 'ok' : 'bad'}">S${i+1}: ${pts}</span>`;
+        }).join("");
+
+        const tr = document.createElement("tr");
+        if (!j.enClan) tr.className = "left-clan";
+        tr.innerHTML = `
+          <td class="${!j.enClan ? 'name-left' : claseTexto}">${j.name}</td>
+          <td>${badgeClan(j.enClan)}</td>
+          <td><strong>${j.faltas} / 3</strong></td>
+          <td>${detalles}</td>
+          <td>${badge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderHistorial() {
+      const limit = parseInt(document.getElementById("limitWars").value, 10) || 3;
+      const soloMiembros = document.getElementById("onlyMembersHist").checked;
+      const guerrasSeleccionadas = guerrasLogRaw.slice(0, limit);
+      const mapa = {};
+      const tagObjetivo = CLAN_TAG.toUpperCase();
+      guerrasAnalizadasCount = 0;
+
+      guerrasSeleccionadas.forEach(guerra => {
+        const standing = (guerra.standings || []).find(
+          s => s.clan && s.clan.tag.toUpperCase() === tagObjetivo
+        );
+        if (!standing || !standing.clan.participants) return;
+        guerrasAnalizadasCount++;
+
+        standing.clan.participants.forEach(p => {
+          const tagUp = (p.tag || "").toUpperCase();
+          if (soloMiembros && !miembrosActualesSet.has(tagUp)) return;
+
+          if (!mapa[tagUp]) {
+            mapa[tagUp] = {
+              name: p.name,
+              enClan: miembrosActualesSet.has(tagUp),
+              guerras: 0,
+              totalFame: 0,
+              vecesCumplio: 0
+            };
+          }
+          mapa[tagUp].guerras += 1;
+          mapa[tagUp].totalFame += p.fame;
+          if (p.fame >= MINIMO_PUNTOS) mapa[tagUp].vecesCumplio += 1;
+        });
+      });
+
+      historialGlobal = Object.values(mapa).sort((a, b) => b.totalFame - a.totalFame);
+
+      document.getElementById("histWars").textContent = guerrasAnalizadasCount;
+      document.getElementById("histPlayers").textContent = historialGlobal.length;
+      document.getElementById("histTop").textContent = historialGlobal[0]
+        ? `${historialGlobal[0].name} (${historialGlobal[0].totalFame.toLocaleString()})`
+        : "-";
+
+      const tbody = document.getElementById("histTableBody");
+      tbody.innerHTML = "";
+
+      if (historialGlobal.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Sin datos de guerras anteriores.</td></tr>`;
+        return;
+      }
+
+      historialGlobal.forEach((j, idx) => {
+        const promedio = Math.round(j.totalFame / j.guerras);
+        const pct = Math.round((j.vecesCumplio / j.guerras) * 100);
+        const clase = pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad";
+
+        const tr = document.createElement("tr");
+        if (!j.enClan) tr.className = "left-clan";
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td class="${!j.enClan ? 'name-left' : ''}"><strong>${j.name}</strong></td>
+          <td>${badgeClan(j.enClan)}</td>
+          <td>${j.guerras}</td>
+          <td><strong>${j.totalFame.toLocaleString()}</strong></td>
+          <td>${promedio.toLocaleString()}</td>
+          <td><span class="badge ${clase}">${j.vecesCumplio}/${j.guerras} (${pct}%)</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function copiarWhatsApp() {
+      const esDiaGuerra = actualizarBannerDia();
+      if (!esDiaGuerra) {
+        alert("Hoy es día de entrenamiento (los ataques son de jueves a domingo).");
+        return;
+      }
+      const faltantes = jugadoresGlobal
+        .filter(j => miembrosActualesSet.has((j.tag || "").toUpperCase()) && (j.decksUsedToday ?? 0) < 4)
+        .sort((a, b) => (a.decksUsedToday ?? 0) - (b.decksUsedToday ?? 0));
+
+      if (faltantes.length === 0) {
+        alert("¡Todos los miembros actuales ya gastaron sus 4 ataques de hoy!");
+        return;
+      }
+
+      let texto = `⚔️ *Ataques Pendientes Hoy - ${nombreClanGlobal}*\nPor favor hagan sus ataques de guerra:\n\n`;
+      faltantes.forEach(j => {
+        const hechos = j.decksUsedToday ?? 0;
+        const quedan = 4 - hechos;
+        texto += `• ${j.name} — ${hechos}/4 (le faltan ${quedan})\n`;
+      });
+
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("Lista de ataques pendientes copiada para WhatsApp.");
+      }).catch(() => {
+        alert("No se pudo copiar automáticamente.");
+      });
+    }
+
+    function copiarControlWhatsApp() {
+      let lista = [];
+      let titulo = "";
+
+      if (filtrosControl.size === 0) {
+        lista = controlGlobal.filter(j => j.faltas >= 1);
+        titulo = `🚨 *Control Mínimo (${MINIMO_PUNTOS} pts) - Últimas 3 guerras*`;
+      } else {
+        lista = controlGlobal.filter(j => {
+          if (filtrosControl.has('rojo') && j.faltas >= 3) return true;
+          if (filtrosControl.has('amarillo') && (j.faltas === 1 || j.faltas === 2)) return true;
+          if (filtrosControl.has('verde') && j.faltas === 0) return true;
+          return false;
+        });
+        const partes = [];
+        if (filtrosControl.has('rojo')) partes.push("Rojo");
+        if (filtrosControl.has('amarillo')) partes.push("Amarillo");
+        if (filtrosControl.has('verde')) partes.push("Verde");
+        titulo = `🚨 *${partes.join(" / ")} - ${nombreClanGlobal}*`;
+      }
+
+      if (lista.length === 0) {
+        alert("No hay jugadores en esta categoría para copiar.");
+        return;
+      }
+
+      let texto = `${titulo}\n\n`;
+      lista.forEach(j => {
+        const icono = j.faltas >= 3 ? "🔴" : j.faltas >= 1 ? "🟡" : "🟢";
+        const estadoClan = j.enClan ? "" : " (Salió)";
+        texto += `${icono} ${j.name}${estadoClan} — ${j.faltas}/3 faltas\n`;
+      });
+
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("Lista copiada para WhatsApp.");
+      }).catch(() => alert("No se pudo copiar automáticamente."));
+    }
+
+    function copiarResumenHistorial() {
+      if (historialGlobal.length === 0) {
+        alert("No hay datos de historial para copiar.");
+        return;
+      }
+      let texto = `🏆 *Rendimiento - ${nombreClanGlobal}* (Últimas ${guerrasAnalizadasCount} guerras)\n\n`;
+      historialGlobal.slice(0, 15).forEach((j, idx) => {
+        const estadoClan = j.enClan ? "" : " (Salió)";
+        texto += `${idx + 1}. ${j.name}${estadoClan} — ${j.totalFame.toLocaleString()} pts (${j.vecesCumplio}/${j.guerras} cumpl.)\n`;
+      });
+      navigator.clipboard.writeText(texto).then(() => {
+        alert("Top de rendimiento copiado para WhatsApp.");
+      }).catch(() => alert("No se pudo copiar automáticamente."));
+    }
+
+    cargarTodo();
+  </script>
+</body>
+</html>
