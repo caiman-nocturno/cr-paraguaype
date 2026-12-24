@@ -706,12 +706,21 @@
     // Estado de orden y filtros tipo Excel para Guerra Actual
     let sortColActual = 'pts';       // 'name' | 'atk' | 'pts' | 'estado'
     let sortDirActual = 'desc';      // 'asc' | 'desc'
-    let filtroClan = new Set(['en_clan']); // Por defecto: Solo en el clan
+    let filtroClan = new Set(['en_clan']);
     let filtroAtaques = new Set([0, 1, 2, 3, 4]);
     let filtroEstados = new Set(['cumplio', 'entrenamiento', 'pendiente', 'no_llego']);
     let menuColAbierta = null;
 
     let filtrosControl = new Set();
+
+    // Limpia adornos y símbolos Unicode raros en TODA la página y WhatsApp
+    function limpiarNombre(nombre) {
+      const limpio = String(nombre || "")
+        .replace(/[^\p{L}\p{N}\s._-]/gu, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      return limpio || String(nombre || "").trim();
+    }
 
     function iniciarNieve() {
       const cont = document.getElementById("snowContainer");
@@ -791,7 +800,7 @@
     }
 
     function renderNombre(nombre, esTop1, estaEnClan) {
-      const seguro = escapeHtml(nombre);
+      const seguro = escapeHtml(limpiarNombre(nombre));
       if (esTop1 && estaEnClan) {
         return `<span class="crown-name"><span class="crown-icon">👑</span><strong>${seguro}</strong></span>`;
       }
@@ -1056,12 +1065,27 @@
         document.getElementById("statusText").textContent =
           `Actualizado: ${fechaHora} · ${miembrosActualesSet.size} miembros activos`;
 
-        jugadoresGlobal = (clan.participants || []).slice();
+        jugadoresGlobal = (clan.participants || []).map(p => ({
+          ...p,
+          name: limpiarNombre(p.name)
+        }));
         renderTablaActual();
 
         if (resLog.ok) {
           const dataLog = await resLog.json();
-          guerrasLogRaw = dataLog.items || [];
+          guerrasLogRaw = (dataLog.items || []).map(g => ({
+            ...g,
+            standings: (g.standings || []).map(s => ({
+              ...s,
+              clan: s.clan ? {
+                ...s.clan,
+                participants: (s.clan.participants || []).map(p => ({
+                  ...p,
+                  name: limpiarNombre(p.name)
+                }))
+              } : s.clan
+            }))
+          }));
           procesarControl3Guerras();
           renderHistorial();
         }
@@ -1110,7 +1134,7 @@
 
       const dir = sortDirActual === 'desc' ? -1 : 1;
       lista.sort((a, b) => {
-        if (sortColActual === 'name') return a.name.localeCompare(b.name) * dir;
+        if (sortColActual === 'name') return limpiarNombre(a.name).localeCompare(limpiarNombre(b.name)) * dir;
         if (sortColActual === 'atk') {
           const atkA = a.decksUsedToday ?? 0;
           const atkB = b.decksUsedToday ?? 0;
@@ -1174,7 +1198,7 @@
           if (!mapa[tagUp]) {
             mapa[tagUp] = {
               tag: tagUp,
-              name: p.name,
+              name: limpiarNombre(p.name),
               enClan: miembrosActualesSet.has(tagUp),
               faltas: 0,
               resultados: [null, null, null]
@@ -1273,7 +1297,7 @@
         tr.className = "clickable" + (!j.enClan ? " left-clan" : "");
         tr.onclick = () => abrirFichaJugador(j.tag, j.name);
         tr.innerHTML = `
-          <td class="${!j.enClan ? 'name-left' : claseTexto}">${escapeHtml(j.name)}</td>
+          <td class="${!j.enClan ? 'name-left' : claseTexto}">${escapeHtml(limpiarNombre(j.name))}</td>
           <td>${badgeClan(j.enClan)}</td>
           <td><strong>${j.faltas} / ${jugadas}</strong></td>
           <td>${detalles}</td>
@@ -1305,7 +1329,7 @@
           if (!mapa[tagUp]) {
             mapa[tagUp] = {
               tag: tagUp,
-              name: p.name,
+              name: limpiarNombre(p.name),
               enClan: miembrosActualesSet.has(tagUp),
               guerras: 0,
               totalFame: 0,
@@ -1323,7 +1347,7 @@
       document.getElementById("histWars").textContent = guerrasAnalizadasCount;
       document.getElementById("histPlayers").textContent = historialGlobal.length;
       document.getElementById("histTop").textContent = historialGlobal[0]
-        ? `👑 ${historialGlobal[0].name} (${historialGlobal[0].totalFame.toLocaleString()})`
+        ? `👑 ${limpiarNombre(historialGlobal[0].name)} (${historialGlobal[0].totalFame.toLocaleString()})`
         : "-";
 
       const tbody = document.getElementById("histTableBody");
@@ -1381,7 +1405,7 @@
         }
       });
 
-      const nombre = (ctrl && ctrl.name) || fallbackName || tagUp;
+      const nombre = limpiarNombre((ctrl && ctrl.name) || fallbackName || tagUp);
       document.getElementById("mName").textContent = nombre;
       document.getElementById("mClanStatus").innerHTML = badgeClan(estaEnClan);
 
@@ -1432,7 +1456,7 @@
         const corona = (top1ActualTag !== null && tagUp === top1ActualTag) ? "👑 " : "";
         const ataquesHoy = j.decksUsedToday ?? 0;
         const ptsTxt = j.fame > 0 ? ` · ${j.fame.toLocaleString()} pts` : "";
-        texto += `${idx + 1}. ${corona}${j.name}${estadoClan} (${ataquesHoy}/4${ptsTxt})\n`;
+        texto += `${idx + 1}. ${corona}${limpiarNombre(j.name)}${estadoClan} (${ataquesHoy}/4${ptsTxt})\n`;
       });
 
       navigator.clipboard.writeText(texto).then(() => {
@@ -1470,7 +1494,7 @@
         const jugadas = j.resultados.filter(pts => pts !== null).length;
         const icono = cat === "rojo" ? "🔴" : cat === "amarillo" ? "🟡" : cat === "verde" ? "🟢" : "❔";
         const estadoClan = j.enClan ? "" : " (Salió)";
-        texto += `${icono} ${j.name}${estadoClan} — ${j.faltas}/${jugadas} faltas\n`;
+        texto += `${icono} ${limpiarNombre(j.name)}${estadoClan} — ${j.faltas}/${jugadas} faltas\n`;
       });
 
       navigator.clipboard.writeText(texto).then(() => {
@@ -1487,7 +1511,7 @@
       historialGlobal.forEach((j, idx) => {
         const estadoClan = j.enClan ? "" : " (Salió)";
         const corona = idx === 0 ? "👑 " : "";
-        texto += `${idx + 1}. ${corona}${j.name}${estadoClan} — ${j.totalFame.toLocaleString()} pts (${j.vecesCumplio}/${j.guerras} cumpl.)\n`;
+        texto += `${idx + 1}. ${corona}${limpiarNombre(j.name)}${estadoClan} — ${j.totalFame.toLocaleString()} pts (${j.vecesCumplio}/${j.guerras} cumpl.)\n`;
       });
       navigator.clipboard.writeText(texto).then(() => {
         alert("Lista completa de rendimiento copiada para WhatsApp.");
