@@ -8,24 +8,76 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      background: #0f172a;
+      background: radial-gradient(circle at top, #1d4ed8 0%, #0f2557 42%, #09152b 100%);
+      background-attachment: fixed;
       color: #f8fafc;
       margin: 0;
       padding: 16px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
     }
-    .container { max-width: 1000px; margin: 0 auto; }
-    h1 { text-align: center; margin-bottom: 4px; color: #38bdf8; font-size: 1.55rem; }
-    .subtitle { text-align: center; color: #94a3b8; margin-bottom: 12px; font-size: 0.9rem; }
+
+    /* Nieve sutil de fondo (no interfiere con los toques) */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: rgba(255, 255, 255, 0.45);
+      user-select: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 4px;
+      color: #fde047;
+      font-size: 1.6rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+    .subtitle {
+      text-align: center;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
     .day-banner {
       text-align: center;
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       margin-bottom: 16px;
       font-weight: 600;
       font-size: 0.9rem;
+      backdrop-filter: blur(6px);
     }
-    .day-war { background: rgba(234, 179, 8, 0.15); border: 1px solid #eab308; color: #fde047; }
-    .day-train { background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #7dd3fc; }
+    .day-war {
+      background: rgba(234, 179, 8, 0.22);
+      border: 1px solid #facc15;
+      color: #fef08a;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.2);
+    }
+    .day-train {
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid #38bdf8;
+      color: #bae6fd;
+    }
     .tabs {
       display: flex;
       gap: 8px;
@@ -34,20 +86,21 @@
       margin-bottom: 14px;
     }
     .tab-btn {
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      border: 1px solid rgba(250, 204, 21, 0.28);
       padding: 9px 14px;
       border-radius: 10px;
       cursor: pointer;
       font-weight: 700;
       font-size: 0.85rem;
+      backdrop-filter: blur(4px);
     }
     .tab-btn.active {
-      background: #0284c7;
-      color: white;
-      border-color: #38bdf8;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      border-color: #fef08a;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
     }
     .controls {
       display: flex;
@@ -61,12 +114,12 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: #1e293b;
+      background: rgba(15, 23, 42, 0.78);
       padding: 6px 10px;
       border-radius: 8px;
-      border: 1px solid #334155;
+      border: 1px solid rgba(148, 163, 184, 0.35);
       font-size: 0.85rem;
-      color: #cbd5e1;
+      color: #e2e8f0;
     }
     select {
       background: #0f172a;
@@ -78,9 +131,9 @@
       font-size: 0.85rem;
     }
     button {
-      background: #0284c7;
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
       color: white;
-      border: 1px solid transparent;
+      border: 1px solid rgba(125, 211, 252, 0.35);
       padding: 9px 13px;
       border-radius: 8px;
       cursor: pointer;
@@ -88,8 +141,15 @@
       font-size: 0.85rem;
       transition: all 0.15s ease;
     }
-    button.whatsapp { background: #16a34a; }
-    button.secondary { background: #334155; color: #e2e8f0; border-color: #475569; }
+    button.whatsapp {
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      border-color: rgba(134, 239, 172, 0.4);
+    }
+    button.secondary {
+      background: rgba(30, 41, 59, 0.82);
+      color: #e2e8f0;
+      border-color: #475569;
+    }
 
     button.secondary.active-blue {
       background: #0284c7;
@@ -132,27 +192,55 @@
       .cards { grid-template-columns: repeat(4, 1fr); }
     }
     .card {
-      background: #1e293b;
+      background: rgba(15, 23, 42, 0.78);
       padding: 13px;
       border-radius: 12px;
       text-align: center;
-      border: 1px solid #334155;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(4px);
     }
-    .card h3 { margin: 0; font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; }
+    .card h3 { margin: 0; font-size: 0.72rem; color: #cbd5e1; text-transform: uppercase; }
     .card p { margin: 6px 0 0; font-size: 1.35rem; font-weight: 700; }
     .table-wrap {
       overflow-x: auto;
-      background: #1e293b;
+      background: rgba(15, 23, 42, 0.84);
       border-radius: 12px;
-      border: 1px solid #334155;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
     }
     table { width: 100%; border-collapse: collapse; min-width: 560px; }
-    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #334155; font-size: 0.9rem; }
-    th { background: #0f172a; color: #94a3b8; font-size: 0.78rem; text-transform: uppercase; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(51, 65, 85, 0.8); font-size: 0.9rem; }
+    th { background: rgba(9, 21, 43, 0.92); color: #fde047; font-size: 0.78rem; text-transform: uppercase; }
     tr:last-child td { border-bottom: none; }
     tr.left-clan { opacity: 0.58; }
     tr.clickable { cursor: pointer; }
-    tr.clickable:hover { background: rgba(56, 189, 248, 0.08); }
+    tr.clickable:hover { background: rgba(56, 189, 248, 0.12); }
+
+    /* Destacado y corona del Top 1 */
+    tr.top1-row {
+      background: rgba(250, 204, 21, 0.11);
+    }
+    tr.top1-row:hover {
+      background: rgba(250, 204, 21, 0.18);
+    }
+    .crown-name {
+      position: relative;
+      display: inline-block;
+      padding-top: 12px;
+      color: #fde047;
+    }
+    .crown-icon {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.95rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85));
+    }
+
     .name-left { text-decoration: line-through; color: #94a3b8; }
     .badge {
       padding: 4px 9px;
@@ -162,11 +250,11 @@
       display: inline-block;
       white-space: nowrap;
     }
-    .ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .warn { background: rgba(234, 179, 8, 0.2); color: #facc15; }
-    .bad { background: rgba(239, 68, 68, 0.2); color: #f87171; }
-    .info { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
-    .out { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid #475569; }
+    .ok { background: rgba(34, 197, 94, 0.22); color: #4ade80; }
+    .warn { background: rgba(234, 179, 8, 0.22); color: #facc15; }
+    .bad { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+    .info { background: rgba(56, 189, 248, 0.22); color: #38bdf8; }
+    .out { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #475569; }
     .text-ok { color: #4ade80; font-weight: 700; }
     .text-warn { color: #facc15; font-weight: 700; }
     .text-bad { color: #f87171; font-weight: 700; }
@@ -180,7 +268,7 @@
       margin-right: 4px;
     }
     .error {
-      background: rgba(239, 68, 68, 0.15);
+      background: rgba(239, 68, 68, 0.2);
       border: 1px solid #ef4444;
       color: #fca5a5;
       padding: 12px;
@@ -195,22 +283,23 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(9, 21, 43, 0.8);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 1000;
+      backdrop-filter: blur(4px);
     }
     .modal-backdrop.hidden { display: none; }
     .modal {
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: #102040;
+      border: 1px solid rgba(250, 204, 21, 0.45);
       border-radius: 16px;
       width: 100%;
       max-width: 420px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
     .modal-header {
       display: flex;
@@ -219,7 +308,7 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-    .modal-title { margin: 0; font-size: 1.25rem; color: #f8fafc; }
+    .modal-title { margin: 0; font-size: 1.25rem; color: #fde047; }
     .modal-close {
       background: #334155;
       color: #f8fafc;
@@ -234,7 +323,7 @@
       margin: 14px 0;
     }
     .modal-stat {
-      background: #0f172a;
+      background: rgba(9, 21, 43, 0.8);
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 10px;
@@ -252,7 +341,7 @@
       font-weight: 700;
     }
     .modal-wars {
-      background: #0f172a;
+      background: rgba(9, 21, 43, 0.8);
       border: 1px solid #334155;
       border-radius: 10px;
       padding: 10px 12px;
@@ -267,13 +356,16 @@
     .modal-war-row:last-child { border-bottom: none; }
     .tap-hint {
       text-align: center;
-      color: #64748b;
+      color: #cbd5e1;
       font-size: 0.78rem;
       margin-top: 8px;
+      opacity: 0.8;
     }
   </style>
 </head>
 <body>
+  <div class="snow-container" id="snowContainer"></div>
+
   <div class="container">
     <h1 id="clanName">Cargando clan...</h1>
     <div class="subtitle" id="statusText">Actualizando datos de guerra, miembros e historial</div>
@@ -485,6 +577,22 @@
     let filtrosActual = new Set();   // vacío = Todos
     let filtrosControl = new Set();  // vacío = Todos
 
+    // Crear copos de nieve sutiles
+    function iniciarNieve() {
+      const cont = document.getElementById("snowContainer");
+      const total = 24;
+      for (let i = 0; i < total; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        flake.textContent = "❄";
+        flake.style.left = Math.random() * 100 + "vw";
+        flake.style.fontSize = (8 + Math.random() * 10) + "px";
+        flake.style.animationDuration = (7 + Math.random() * 10) + "s";
+        flake.style.animationDelay = (-Math.random() * 12) + "s";
+        cont.appendChild(flake);
+      }
+    }
+
     function actualizarBannerDia() {
       const ahora = new Date();
       const diaReal = ahora.getDay();
@@ -538,6 +646,17 @@
         .replace(/'/g, "&#39;");
     }
 
+    function renderNombre(nombre, esTop1, estaEnClan) {
+      const seguro = escapeHtml(nombre);
+      if (esTop1 && estaEnClan) {
+        return `<span class="crown-name"><span class="crown-icon">👑</span><strong>${seguro}</strong></span>`;
+      }
+      if (esTop1 && !estaEnClan) {
+        return `<span class="crown-name name-left"><span class="crown-icon">👑</span><strong>${seguro}</strong></span>`;
+      }
+      return `<strong>${seguro}</strong>`;
+    }
+
     function clasificarJugador3Sem(j) {
       const jugadas = j.resultados.filter(pts => pts !== null).length;
       if (jugadas < 3) return "sindatos";
@@ -581,7 +700,7 @@
         const ahora = new Date();
         const fechaHora = `${ahora.toLocaleDateString()} ${ahora.toLocaleTimeString()}`;
 
-        document.getElementById("clanName").textContent = `⚔️ ${clan.name}`;
+        document.getElementById("clanName").textContent = `🎄 ${clan.name} 👑`;
         document.getElementById("totalFame").textContent = clan.fame.toLocaleString();
         document.getElementById("statusText").textContent =
           `Actualizado: ${fechaHora} · ${miembrosActualesSet.size} miembros activos`;
@@ -627,6 +746,16 @@
         ? jugadoresGlobal.filter(j => miembrosActualesSet.has((j.tag || "").toUpperCase()))
         : jugadoresGlobal;
 
+      // Calcula el Top 1 real de la guerra actual (solo si tiene > 0 puntos)
+      let top1Tag = null;
+      let maxFame = 0;
+      base.forEach(j => {
+        if (j.fame > maxFame) {
+          maxFame = j.fame;
+          top1Tag = (j.tag || "").toUpperCase();
+        }
+      });
+
       const cumplieron = base.filter(j => j.fame >= MINIMO_PUNTOS).length;
       const pendientes = base.length - cumplieron;
       document.getElementById("countOk").textContent = cumplieron;
@@ -657,6 +786,7 @@
       lista.forEach((j, idx) => {
         const tagUp = (j.tag || "").toUpperCase();
         const estaEnClan = miembrosActualesSet.has(tagUp);
+        const esTop1 = (top1Tag !== null && tagUp === top1Tag);
         const ataquesHoy = j.decksUsedToday ?? 0;
         let estadoHtml = "";
 
@@ -671,11 +801,11 @@
         }
 
         const tr = document.createElement("tr");
-        tr.className = "clickable" + (!estaEnClan ? " left-clan" : "");
+        tr.className = "clickable" + (!estaEnClan ? " left-clan" : "") + (esTop1 ? " top1-row" : "");
         tr.onclick = () => abrirFichaJugador(tagUp, j.name);
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td class="${!estaEnClan ? 'name-left' : ''}"><strong>${escapeHtml(j.name)}</strong></td>
+          <td class="${!estaEnClan ? 'name-left' : ''}">${renderNombre(j.name, esTop1, estaEnClan)}</td>
           <td>${badgeClan(estaEnClan)}</td>
           <td>${ataquesHoy} / 4</td>
           <td>${j.fame.toLocaleString()}</td>
@@ -853,7 +983,7 @@
       document.getElementById("histWars").textContent = guerrasAnalizadasCount;
       document.getElementById("histPlayers").textContent = historialGlobal.length;
       document.getElementById("histTop").textContent = historialGlobal[0]
-        ? `${historialGlobal[0].name} (${historialGlobal[0].totalFame.toLocaleString()})`
+        ? `👑 ${historialGlobal[0].name} (${historialGlobal[0].totalFame.toLocaleString()})`
         : "-";
 
       const tbody = document.getElementById("histTableBody");
@@ -865,16 +995,17 @@
       }
 
       historialGlobal.forEach((j, idx) => {
+        const esTop1 = (idx === 0 && j.totalFame > 0);
         const promedio = Math.round(j.totalFame / j.guerras);
         const pct = Math.round((j.vecesCumplio / j.guerras) * 100);
         const clase = pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad";
 
         const tr = document.createElement("tr");
-        tr.className = "clickable" + (!j.enClan ? " left-clan" : "");
+        tr.className = "clickable" + (!j.enClan ? " left-clan" : "") + (esTop1 ? " top1-row" : "");
         tr.onclick = () => abrirFichaJugador(j.tag, j.name);
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td class="${!j.enClan ? 'name-left' : ''}"><strong>${escapeHtml(j.name)}</strong></td>
+          <td class="${!j.enClan ? 'name-left' : ''}">${renderNombre(j.name, esTop1, j.enClan)}</td>
           <td>${badgeClan(j.enClan)}</td>
           <td>${j.guerras}</td>
           <td><strong>${j.totalFame.toLocaleString()}</strong></td>
@@ -1014,13 +1145,15 @@
       let texto = `🏆 *Rendimiento - ${nombreClanGlobal}* (Últimas ${guerrasAnalizadasCount} guerras)\n\n`;
       historialGlobal.slice(0, 15).forEach((j, idx) => {
         const estadoClan = j.enClan ? "" : " (Salió)";
-        texto += `${idx + 1}. ${j.name}${estadoClan} — ${j.totalFame.toLocaleString()} pts (${j.vecesCumplio}/${j.guerras} cumpl.)\n`;
+        const corona = idx === 0 ? "👑 " : "";
+        texto += `${idx + 1}. ${corona}${j.name}${estadoClan} — ${j.totalFame.toLocaleString()} pts (${j.vecesCumplio}/${j.guerras} cumpl.)\n`;
       });
       navigator.clipboard.writeText(texto).then(() => {
         alert("Top de rendimiento copiado para WhatsApp.");
       }).catch(() => alert("No se pudo copiar automáticamente."));
     }
 
+    iniciarNieve();
     cargarTodo();
   </script>
 </body>
