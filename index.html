@@ -18,7 +18,7 @@
       overflow-x: hidden;
     }
 
-    /* Nieve sutil de fondo (no interfiere con los toques) */
+    /* Nieve sutil de fondo */
     .snow-container {
       position: fixed;
       inset: 0;
@@ -150,35 +150,24 @@
       color: #e2e8f0;
       border-color: #475569;
     }
-
     button.secondary.active-blue {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #7dd3fc;
+      background: #0284c7; color: #fff; border-color: #7dd3fc;
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
     }
     button.secondary.active-red {
-      background: #dc2626;
-      color: #ffffff;
-      border-color: #fca5a5;
+      background: #dc2626; color: #fff; border-color: #fca5a5;
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
     }
     button.secondary.active-yellow {
-      background: #ca8a04;
-      color: #ffffff;
-      border-color: #fde047;
+      background: #ca8a04; color: #fff; border-color: #fde047;
       box-shadow: 0 0 12px rgba(234, 179, 8, 0.7);
     }
     button.secondary.active-green {
-      background: #16a34a;
-      color: #ffffff;
-      border-color: #86efac;
+      background: #16a34a; color: #fff; border-color: #86efac;
       box-shadow: 0 0 12px rgba(34, 197, 94, 0.7);
     }
     button.secondary.active-gray {
-      background: #475569;
-      color: #ffffff;
-      border-color: #94a3b8;
+      background: #475569; color: #fff; border-color: #94a3b8;
       box-shadow: 0 0 12px rgba(148, 163, 184, 0.65);
     }
 
@@ -202,6 +191,7 @@
     }
     .card h3 { margin: 0; font-size: 0.72rem; color: #cbd5e1; text-transform: uppercase; }
     .card p { margin: 6px 0 0; font-size: 1.35rem; font-weight: 700; }
+
     .table-wrap {
       overflow-x: auto;
       background: rgba(15, 23, 42, 0.84);
@@ -209,22 +199,149 @@
       border: 1px solid rgba(56, 189, 248, 0.3);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
       backdrop-filter: blur(6px);
+      min-height: 200px;
     }
     table { width: 100%; border-collapse: collapse; min-width: 560px; }
     th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid rgba(51, 65, 85, 0.8); font-size: 0.9rem; }
-    th { background: rgba(9, 21, 43, 0.92); color: #fde047; font-size: 0.78rem; text-transform: uppercase; }
+    th { background: rgba(9, 21, 43, 0.95); color: #fde047; font-size: 0.78rem; text-transform: uppercase; position: relative; }
+
+    /* Botón de filtro tipo Excel en encabezados */
+    .excel-th {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .excel-th:hover {
+      background: rgba(30, 58, 138, 0.85);
+    }
+    .excel-th .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .excel-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+      font-size: 0.7rem;
+      line-height: 1;
+    }
+    .excel-th.has-filter .excel-icon,
+    .excel-th.has-sort .excel-icon {
+      background: rgba(56, 189, 248, 0.3);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+    }
+    .excel-th.has-filter .excel-icon {
+      background: rgba(250, 204, 21, 0.25);
+      color: #fde047;
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    /* Popup de filtro tipo Excel */
+    .excel-menu {
+      position: fixed;
+      z-index: 2000;
+      background: #0f1c38;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-radius: 12px;
+      padding: 12px;
+      min-width: 215px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+      color: #f8fafc;
+      font-size: 0.86rem;
+    }
+    .excel-menu.hidden { display: none; }
+    .excel-menu-title {
+      font-weight: 700;
+      color: #fde047;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .excel-menu-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 0 4px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .excel-sort-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 7px 10px;
+      border-radius: 7px;
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .excel-sort-btn:hover { background: rgba(56, 189, 248, 0.2); }
+    .excel-sort-btn.active {
+      background: rgba(2, 132, 199, 0.35);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .excel-divider {
+      height: 1px;
+      background: #334155;
+      margin: 8px 0;
+    }
+    .excel-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .excel-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .excel-check-item:hover { background: rgba(56, 189, 248, 0.12); }
+    .excel-check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
+    .excel-menu-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+    .excel-menu-actions button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+    }
+
     tr:last-child td { border-bottom: none; }
     tr.left-clan { opacity: 0.58; }
     tr.clickable { cursor: pointer; }
     tr.clickable:hover { background: rgba(56, 189, 248, 0.12); }
 
-    /* Destacado y corona del Top 1 */
-    tr.top1-row {
-      background: rgba(250, 204, 21, 0.11);
-    }
-    tr.top1-row:hover {
-      background: rgba(250, 204, 21, 0.18);
-    }
+    tr.top1-row { background: rgba(250, 204, 21, 0.11); }
+    tr.top1-row:hover { background: rgba(250, 204, 21, 0.18); }
     .crown-name {
       position: relative;
       display: inline-block;
@@ -279,7 +396,7 @@
     }
     .hidden { display: none; }
 
-    /* Modal de ficha individual */
+    /* Modal ficha individual */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -362,7 +479,6 @@
       opacity: 0.8;
     }
 
-    /* Firma del creador */
     .footer-signature {
       text-align: center;
       margin-top: 24px;
@@ -371,9 +487,7 @@
       color: #94a3b8;
       font-size: 0.82rem;
     }
-    .footer-signature strong {
-      color: #fde047;
-    }
+    .footer-signature strong { color: #fde047; }
   </style>
 </head>
 <body>
@@ -397,25 +511,7 @@
       <div class="controls">
         <button onclick="cargarTodo()">🔄 Actualizar</button>
         <button class="whatsapp" onclick="copiarWhatsApp()">📋 Copiar lista actual</button>
-      </div>
-      <div class="controls">
-        <button id="btnActTodos" class="secondary active-blue" onclick="toggleFiltroActual('todos')">Todos</button>
-        <button id="btnActPendientes" class="secondary" onclick="toggleFiltroActual('pendientes')">Pendientes / Bajo</button>
-        <button id="btnActCumplieron" class="secondary" onclick="toggleFiltroActual('cumplieron')">Cumplieron</button>
-      </div>
-      <div class="controls">
-        <div class="select-wrap">
-          <label for="sortActual">Ordenar por:</label>
-          <select id="sortActual" onchange="renderTablaActual()">
-            <option value="pts_desc">Puntos: Mayor a menor</option>
-            <option value="pts_asc">Puntos: Menor a mayor</option>
-            <option value="atk_desc">Ataques: 4/4 → 0/4</option>
-            <option value="atk_asc">Ataques: 0/4 → 4/4</option>
-          </select>
-        </div>
-        <div class="select-wrap">
-          <label><input type="checkbox" id="onlyMembersActual" onchange="renderTablaActual()" checked /> Solo en el clan</label>
-        </div>
+        <button class="secondary" onclick="limpiarFiltrosActual()">🧹 Limpiar filtros</button>
       </div>
 
       <div class="cards">
@@ -430,11 +526,21 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Jugador</th>
-              <th>En Clan</th>
-              <th>Ataques Hoy</th>
-              <th>Puntos</th>
-              <th>Estado</th>
+              <th id="thName" class="excel-th" onclick="abrirMenuExcel(event, 'name')">
+                <span class="th-inner">Jugador <span class="excel-icon">▾</span></span>
+              </th>
+              <th id="thClan" class="excel-th has-filter" onclick="abrirMenuExcel(event, 'clan')">
+                <span class="th-inner">En Clan <span class="excel-icon">▾</span></span>
+              </th>
+              <th id="thAtk" class="excel-th" onclick="abrirMenuExcel(event, 'atk')">
+                <span class="th-inner">Ataques Hoy <span class="excel-icon">▾</span></span>
+              </th>
+              <th id="thPts" class="excel-th has-sort" onclick="abrirMenuExcel(event, 'pts')">
+                <span class="th-inner">Puntos <span class="excel-icon">▼</span></span>
+              </th>
+              <th id="thEstado" class="excel-th" onclick="abrirMenuExcel(event, 'estado')">
+                <span class="th-inner">Estado <span class="excel-icon">▾</span></span>
+              </th>
             </tr>
           </thead>
           <tbody id="tableBody">
@@ -442,7 +548,7 @@
           </tbody>
         </table>
       </div>
-      <div class="tap-hint">Toca cualquier jugador para ver su ficha individual</div>
+      <div class="tap-hint">Toca cualquier encabezado (▾) para ordenar o filtrar tipo Excel · Toca un jugador para ver su ficha</div>
     </div>
 
     <!-- VISTA 2: CONTROL DE MÍNIMO (ÚLTIMAS 3 GUERRAS) -->
@@ -544,6 +650,9 @@
     </footer>
   </div>
 
+  <!-- MENÚ DESPLEGABLE TIPO EXCEL -->
+  <div id="excelMenu" class="excel-menu hidden" onclick="event.stopPropagation()"></div>
+
   <!-- MODAL FICHA INDIVIDUAL -->
   <div id="playerModal" class="modal-backdrop hidden" onclick="if (event.target === this) cerrarModal()">
     <div class="modal">
@@ -592,11 +701,18 @@
     let miembrosActualesSet = new Set();
     let guerrasAnalizadasCount = 0;
     let nombreClanGlobal = "CR PARAGUAYPE";
+    let esDiaGuerraGlobal = false;
 
-    let filtrosActual = new Set();   // vacío = Todos
-    let filtrosControl = new Set();  // vacío = Todos
+    // Estado de orden y filtros tipo Excel para Guerra Actual
+    let sortColActual = 'pts';       // 'name' | 'atk' | 'pts' | 'estado'
+    let sortDirActual = 'desc';      // 'asc' | 'desc'
+    let filtroClan = new Set(['en_clan']); // Por defecto: Solo en el clan
+    let filtroAtaques = new Set([0, 1, 2, 3, 4]);
+    let filtroEstados = new Set(['cumplio', 'entrenamiento', 'pendiente', 'no_llego']);
+    let menuColAbierta = null;
 
-    // Crear copos de nieve sutiles
+    let filtrosControl = new Set();
+
     function iniciarNieve() {
       const cont = document.getElementById("snowContainer");
       const total = 24;
@@ -615,13 +731,13 @@
     function actualizarBannerDia() {
       const ahora = new Date();
       const diaReal = ahora.getDay();
-      // Resta 6h 35m solo para determinar si la guerra está activa en el servidor
       const ajustado = new Date(ahora.getTime() - (6 * 60 + 35) * 60 * 1000);
       const diaGuerra = ajustado.getDay();
 
       const nombres = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
       const banner = document.getElementById("dayBanner");
       const esDiaGuerra = (diaGuerra === 4 || diaGuerra === 5 || diaGuerra === 6 || diaGuerra === 0);
+      esDiaGuerraGlobal = esDiaGuerra;
 
       if (esDiaGuerra) {
         banner.className = "day-banner day-war";
@@ -641,7 +757,16 @@
       return esDiaGuerra;
     }
 
+    function obtenerEstadoJugador(j, esDiaGuerra) {
+      const ataquesHoy = j.decksUsedToday ?? 0;
+      if (j.fame >= MINIMO_PUNTOS) return { key: 'cumplio', rank: 4, html: `<span class="badge ok">✅ Cumplió</span>` };
+      if (!esDiaGuerra) return { key: 'entrenamiento', rank: 3, html: `<span class="badge info">🛡️ Entrenamiento</span>` };
+      if (ataquesHoy < 4) return { key: 'pendiente', rank: 2, html: `<span class="badge warn">⏳ Pendiente (${4 - ataquesHoy})</span>` };
+      return { key: 'no_llego', rank: 1, html: `<span class="badge bad">❌ No llegó</span>` };
+    }
+
     function cambiarVista(vista) {
+      cerrarMenuExcel();
       document.getElementById("vistaActual").classList.toggle("hidden", vista !== 'actual');
       document.getElementById("vistaControl").classList.toggle("hidden", vista !== 'control');
       document.getElementById("vistaHistorial").classList.toggle("hidden", vista !== 'historial');
@@ -682,6 +807,214 @@
       if (j.faltas >= 3) return "rojo";
       if (j.faltas >= 1) return "amarillo";
       return "verde";
+    }
+
+    // ---- MENÚS TIPO EXCEL ----
+    function cerrarMenuExcel() {
+      document.getElementById("excelMenu").classList.add("hidden");
+      menuColAbierta = null;
+    }
+
+    document.addEventListener("click", () => cerrarMenuExcel());
+
+    function abrirMenuExcel(event, col) {
+      event.stopPropagation();
+      const menu = document.getElementById("excelMenu");
+
+      if (menuColAbierta === col && !menu.classList.contains("hidden")) {
+        cerrarMenuExcel();
+        return;
+      }
+      menuColAbierta = col;
+
+      let html = "";
+      if (col === 'name') {
+        html = `
+          <div class="excel-menu-title">
+            <span>Jugador</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <button class="excel-sort-btn ${sortColActual === 'name' && sortDirActual === 'asc' ? 'active' : ''}" onclick="aplicarOrdenExcel('name','asc')">🔤 Ordenar A → Z</button>
+          <button class="excel-sort-btn ${sortColActual === 'name' && sortDirActual === 'desc' ? 'active' : ''}" onclick="aplicarOrdenExcel('name','desc')">🔤 Ordenar Z → A</button>
+        `;
+      } else if (col === 'clan') {
+        html = `
+          <div class="excel-menu-title">
+            <span>Filtrar: En Clan</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <div class="excel-check-list">
+            <label class="excel-check-item">
+              <input type="checkbox" ${filtroClan.has('en_clan') ? 'checked' : ''} onchange="toggleCheckClan('en_clan', this.checked)" />
+              <span>✅ En clan</span>
+            </label>
+            <label class="excel-check-item">
+              <input type="checkbox" ${filtroClan.has('salio') ? 'checked' : ''} onchange="toggleCheckClan('salio', this.checked)" />
+              <span>🚪 Salió</span>
+            </label>
+          </div>
+          <div class="excel-menu-actions">
+            <button class="secondary" onclick="setClanTodos()">Todos</button>
+            <button onclick="cerrarMenuExcel()">Listo</button>
+          </div>
+        `;
+      } else if (col === 'atk') {
+        html = `
+          <div class="excel-menu-title">
+            <span>Ataques Hoy</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <button class="excel-sort-btn ${sortColActual === 'atk' && sortDirActual === 'asc' ? 'active' : ''}" onclick="aplicarOrdenExcel('atk','asc')">↑ Menor a mayor (0 → 4)</button>
+          <button class="excel-sort-btn ${sortColActual === 'atk' && sortDirActual === 'desc' ? 'active' : ''}" onclick="aplicarOrdenExcel('atk','desc')">↓ Mayor a menor (4 → 0)</button>
+          <div class="excel-divider"></div>
+          <div class="excel-check-list">
+            ${[0, 1, 2, 3, 4].map(n => `
+              <label class="excel-check-item">
+                <input type="checkbox" ${filtroAtaques.has(n) ? 'checked' : ''} onchange="toggleCheckAtaque(${n}, this.checked)" />
+                <span>${n} / 4 ataques</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="excel-menu-actions">
+            <button class="secondary" onclick="setAtaquesTodos()">Todos</button>
+            <button class="secondary" onclick="setAtaquesSinCompletar()">Sin 4/4</button>
+          </div>
+        `;
+      } else if (col === 'pts') {
+        html = `
+          <div class="excel-menu-title">
+            <span>Puntos</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <button class="excel-sort-btn ${sortColActual === 'pts' && sortDirActual === 'desc' ? 'active' : ''}" onclick="aplicarOrdenExcel('pts','desc')">↓ Mayor a menor</button>
+          <button class="excel-sort-btn ${sortColActual === 'pts' && sortDirActual === 'asc' ? 'active' : ''}" onclick="aplicarOrdenExcel('pts','asc')">↑ Menor a mayor</button>
+        `;
+      } else if (col === 'estado') {
+        const opciones = [
+          { key: 'cumplio', label: '✅ Cumplió' },
+          { key: 'pendiente', label: '⏳ Pendiente' },
+          { key: 'no_llego', label: '❌ No llegó' },
+          { key: 'entrenamiento', label: '🛡️ Entrenamiento' }
+        ];
+        html = `
+          <div class="excel-menu-title">
+            <span>Estado</span>
+            <button class="excel-menu-close" onclick="cerrarMenuExcel()">✕</button>
+          </div>
+          <button class="excel-sort-btn ${sortColActual === 'estado' && sortDirActual === 'desc' ? 'active' : ''}" onclick="aplicarOrdenExcel('estado','desc')">↓ Cumplió primero</button>
+          <button class="excel-sort-btn ${sortColActual === 'estado' && sortDirActual === 'asc' ? 'active' : ''}" onclick="aplicarOrdenExcel('estado','asc')">↑ No llegó primero</button>
+          <div class="excel-divider"></div>
+          <div class="excel-check-list">
+            ${opciones.map(o => `
+              <label class="excel-check-item">
+                <input type="checkbox" ${filtroEstados.has(o.key) ? 'checked' : ''} onchange="toggleCheckEstado('${o.key}', this.checked)" />
+                <span>${o.label}</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="excel-menu-actions">
+            <button class="secondary" onclick="setEstadosTodos()">Todos</button>
+            <button onclick="cerrarMenuExcel()">Listo</button>
+          </div>
+        `;
+      }
+
+      menu.innerHTML = html;
+      menu.classList.remove("hidden");
+
+      // Posicionar debajo del encabezado sin salirse de la pantalla
+      const thRect = event.currentTarget.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      let left = thRect.left;
+      if (left + menuRect.width > window.innerWidth - 10) {
+        left = window.innerWidth - menuRect.width - 10;
+      }
+      if (left < 10) left = 10;
+      let top = thRect.bottom + 4;
+      if (top + menuRect.height > window.innerHeight - 10) {
+        top = Math.max(10, window.innerHeight - menuRect.height - 10);
+      }
+      menu.style.left = left + "px";
+      menu.style.top = top + "px";
+    }
+
+    function aplicarOrdenExcel(col, dir) {
+      sortColActual = col;
+      sortDirActual = dir;
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function toggleCheckClan(val, checked) {
+      if (checked) filtroClan.add(val);
+      else filtroClan.delete(val);
+      renderTablaActual();
+    }
+    function setClanTodos() {
+      filtroClan = new Set(['en_clan', 'salio']);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function toggleCheckAtaque(n, checked) {
+      if (checked) filtroAtaques.add(n);
+      else filtroAtaques.delete(n);
+      renderTablaActual();
+    }
+    function setAtaquesTodos() {
+      filtroAtaques = new Set([0, 1, 2, 3, 4]);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+    function setAtaquesSinCompletar() {
+      filtroAtaques = new Set([0, 1, 2, 3]);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function toggleCheckEstado(key, checked) {
+      if (checked) filtroEstados.add(key);
+      else filtroEstados.delete(key);
+      renderTablaActual();
+    }
+    function setEstadosTodos() {
+      filtroEstados = new Set(['cumplio', 'entrenamiento', 'pendiente', 'no_llego']);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function limpiarFiltrosActual() {
+      sortColActual = 'pts';
+      sortDirActual = 'desc';
+      filtroClan = new Set(['en_clan']);
+      filtroAtaques = new Set([0, 1, 2, 3, 4]);
+      filtroEstados = new Set(['cumplio', 'entrenamiento', 'pendiente', 'no_llego']);
+      cerrarMenuExcel();
+      renderTablaActual();
+    }
+
+    function actualizarIndicadoresEncabezados() {
+      const thName = document.getElementById("thName");
+      const thClan = document.getElementById("thClan");
+      const thAtk = document.getElementById("thAtk");
+      const thPts = document.getElementById("thPts");
+      const thEstado = document.getElementById("thEstado");
+
+      [thName, thClan, thAtk, thPts, thEstado].forEach(th => {
+        th.classList.remove("has-filter", "has-sort");
+        th.querySelector(".excel-icon").textContent = "▾";
+      });
+
+      if (filtroClan.size < 2) thClan.classList.add("has-filter");
+      if (filtroAtaques.size < 5) thAtk.classList.add("has-filter");
+      if (filtroEstados.size < 4) thEstado.classList.add("has-filter");
+
+      const map = { name: thName, atk: thAtk, pts: thPts, estado: thEstado };
+      const target = map[sortColActual];
+      if (target) {
+        target.classList.add("has-sort");
+        target.querySelector(".excel-icon").textContent = sortDirActual === 'desc' ? "▼" : "▲";
+      }
     }
 
     async function cargarTodo() {
@@ -740,35 +1073,17 @@
       }
     }
 
-    function toggleFiltroActual(tipo) {
-      if (tipo === 'todos') {
-        filtrosActual.clear();
-      } else {
-        if (filtrosActual.has(tipo)) filtrosActual.delete(tipo);
-        else filtrosActual.add(tipo);
-      }
-
-      document.getElementById("btnActTodos").className = "secondary" + (filtrosActual.size === 0 ? " active-blue" : "");
-      document.getElementById("btnActPendientes").className = "secondary" + (filtrosActual.has('pendientes') ? " active-yellow" : "");
-      document.getElementById("btnActCumplieron").className = "secondary" + (filtrosActual.has('cumplieron') ? " active-green" : "");
-      renderTablaActual();
-    }
-
     function renderTablaActual() {
       const tbody = document.getElementById("tableBody");
       tbody.innerHTML = "";
       const esDiaGuerra = actualizarBannerDia();
-      const sortMode = document.getElementById("sortActual").value;
-      const soloMiembros = document.getElementById("onlyMembersActual").checked;
+      actualizarIndicadoresEncabezados();
 
-      const base = soloMiembros
-        ? jugadoresGlobal.filter(j => miembrosActualesSet.has((j.tag || "").toUpperCase()))
-        : jugadoresGlobal;
-
-      // Calcula el Top 1 real de la guerra actual (solo si tiene > 0 puntos)
+      // Para tarjetas de resumen y Top 1 se usa solo miembros activos
+      const miembrosActivos = jugadoresGlobal.filter(j => miembrosActualesSet.has((j.tag || "").toUpperCase()));
       let top1Tag = null;
       let maxFame = 0;
-      base.forEach(j => {
+      miembrosActivos.forEach(j => {
         if (j.fame > maxFame) {
           maxFame = j.fame;
           top1Tag = (j.tag || "").toUpperCase();
@@ -776,33 +1091,49 @@
       });
       top1ActualTag = top1Tag;
 
-      const cumplieron = base.filter(j => j.fame >= MINIMO_PUNTOS).length;
-      const pendientes = base.length - cumplieron;
+      const cumplieron = miembrosActivos.filter(j => j.fame >= MINIMO_PUNTOS).length;
+      const pendientes = miembrosActivos.length - cumplieron;
       document.getElementById("countOk").textContent = cumplieron;
       document.getElementById("countPending").textContent = pendientes;
 
-      let lista = base.filter(j => {
-        if (filtrosActual.size === 0) return true;
-        if (filtrosActual.has('cumplieron') && j.fame >= MINIMO_PUNTOS) return true;
-        if (filtrosActual.has('pendientes') && j.fame < MINIMO_PUNTOS) return true;
-        return false;
+      // Aplicar todos los filtros Excel
+      let lista = jugadoresGlobal.filter(j => {
+        const tagUp = (j.tag || "").toUpperCase();
+        const enClanKey = miembrosActualesSet.has(tagUp) ? 'en_clan' : 'salio';
+        if (!filtroClan.has(enClanKey)) return false;
+
+        const atk = j.decksUsedToday ?? 0;
+        if (!filtroAtaques.has(atk)) return false;
+
+        const est = obtenerEstadoJugador(j, esDiaGuerra);
+        if (!filtroEstados.has(est.key)) return false;
+
+        return true;
       });
 
+      // Ordenar
+      const dir = sortDirActual === 'desc' ? -1 : 1;
       lista.sort((a, b) => {
-        const atkA = a.decksUsedToday ?? 0;
-        const atkB = b.decksUsedToday ?? 0;
-        if (sortMode === 'pts_desc') return b.fame - a.fame;
-        if (sortMode === 'pts_asc') return a.fame - b.fame;
-        if (sortMode === 'atk_desc') return atkB - atkA || b.fame - a.fame;
-        if (sortMode === 'atk_asc') return atkA - atkB || a.fame - b.fame;
-        return 0;
+        if (sortColActual === 'name') return a.name.localeCompare(b.name) * dir;
+        if (sortColActual === 'atk') {
+          const atkA = a.decksUsedToday ?? 0;
+          const atkB = b.decksUsedToday ?? 0;
+          if (atkA !== atkB) return (atkA - atkB) * dir;
+          return b.fame - a.fame;
+        }
+        if (sortColActual === 'estado') {
+          const ra = obtenerEstadoJugador(a, esDiaGuerra).rank;
+          const rb = obtenerEstadoJugador(b, esDiaGuerra).rank;
+          if (ra !== rb) return (ra - rb) * dir;
+          return b.fame - a.fame;
+        }
+        return (a.fame - b.fame) * dir;
       });
 
-      // Guarda exactamente la lista filtrada y ordenada que ve el usuario
       listaActualRenderizada = lista.slice();
 
       if (lista.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No hay jugadores en este filtro.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No hay jugadores con los filtros seleccionados.</td></tr>`;
         return;
       }
 
@@ -811,17 +1142,7 @@
         const estaEnClan = miembrosActualesSet.has(tagUp);
         const esTop1 = (top1Tag !== null && tagUp === top1Tag);
         const ataquesHoy = j.decksUsedToday ?? 0;
-        let estadoHtml = "";
-
-        if (j.fame >= MINIMO_PUNTOS) {
-          estadoHtml = `<span class="badge ok">✅ Cumplió</span>`;
-        } else if (!esDiaGuerra) {
-          estadoHtml = `<span class="badge info">🛡️ Entrenamiento</span>`;
-        } else if (ataquesHoy < 4) {
-          estadoHtml = `<span class="badge warn">⏳ Pendiente (${4 - ataquesHoy})</span>`;
-        } else {
-          estadoHtml = `<span class="badge bad">❌ No llegó</span>`;
-        }
+        const est = obtenerEstadoJugador(j, esDiaGuerra);
 
         const tr = document.createElement("tr");
         tr.className = "clickable" + (!estaEnClan ? " left-clan" : "") + (esTop1 ? " top1-row" : "");
@@ -832,7 +1153,7 @@
           <td>${badgeClan(estaEnClan)}</td>
           <td>${ataquesHoy} / 4</td>
           <td>${j.fame.toLocaleString()}</td>
-          <td>${estadoHtml}</td>
+          <td>${est.html}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1101,18 +1422,23 @@
         return;
       }
 
-      let filtroTexto = "Todos";
-      if (filtrosActual.size > 0) {
-        const partes = [];
-        if (filtrosActual.has('pendientes')) partes.push("Pendientes / Bajo");
-        if (filtrosActual.has('cumplieron')) partes.push("Cumplieron");
-        filtroTexto = partes.join(" / ");
+      const nombresCol = { pts: "Puntos", atk: "Ataques Hoy", name: "Jugador", estado: "Estado" };
+      const ordenTexto = `${nombresCol[sortColActual]} (${sortDirActual === 'desc' ? 'mayor a menor' : 'menor a mayor'})`;
+
+      let filtrosTxt = [];
+      if (filtroAtaques.size < 5) {
+        filtrosTxt.push("Ataques: " + Array.from(filtroAtaques).sort().map(n => `${n}/4`).join(", "));
       }
+      if (filtroClan.size === 1) {
+        filtrosTxt.push(filtroClan.has('en_clan') ? "En clan" : "Salió");
+      }
+      if (filtroEstados.size < 4) {
+        const lbls = { cumplio: "Cumplió", pendiente: "Pendiente", no_llego: "No llegó", entrenamiento: "Entrenamiento" };
+        filtrosTxt.push("Estado: " + Array.from(filtroEstados).map(k => lbls[k]).join(", "));
+      }
+      const lineaFiltro = filtrosTxt.length > 0 ? filtrosTxt.join(" | ") : "Todos";
 
-      const sortSelect = document.getElementById("sortActual");
-      const ordenTexto = sortSelect.options[sortSelect.selectedIndex].text;
-
-      let texto = `⚔️ *Guerra Actual - ${nombreClanGlobal}*\nFiltro: ${filtroTexto} | Orden: ${ordenTexto}\n\n`;
+      let texto = `⚔️ *Guerra Actual - ${nombreClanGlobal}*\nFiltro: ${lineaFiltro}\nOrden: ${ordenTexto}\n\n`;
       listaActualRenderizada.forEach((j, idx) => {
         const tagUp = (j.tag || "").toUpperCase();
         const estaEnClan = miembrosActualesSet.has(tagUp);
