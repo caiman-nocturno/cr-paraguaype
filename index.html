@@ -361,6 +361,19 @@
       margin-top: 8px;
       opacity: 0.8;
     }
+
+    /* Firma del creador */
+    .footer-signature {
+      text-align: center;
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      color: #94a3b8;
+      font-size: 0.82rem;
+    }
+    .footer-signature strong {
+      color: #fde047;
+    }
   </style>
 </head>
 <body>
@@ -383,7 +396,7 @@
     <div id="vistaActual">
       <div class="controls">
         <button onclick="cargarTodo()">🔄 Actualizar</button>
-        <button class="whatsapp" onclick="copiarWhatsApp()">📋 Copiar faltantes de ataque</button>
+        <button class="whatsapp" onclick="copiarWhatsApp()">📋 Copiar lista actual</button>
       </div>
       <div class="controls">
         <button id="btnActTodos" class="secondary active-blue" onclick="toggleFiltroActual('todos')">Todos</button>
@@ -525,6 +538,10 @@
       </div>
       <div class="tap-hint">Toca cualquier jugador para ver su ficha individual</div>
     </div>
+
+    <footer class="footer-signature">
+      Página creada por <strong>Caimán Nocturno</strong>
+    </footer>
   </div>
 
   <!-- MODAL FICHA INDIVIDUAL -->
@@ -567,6 +584,8 @@
     const MINIMO_PUNTOS = 2000;
 
     let jugadoresGlobal = [];
+    let listaActualRenderizada = [];
+    let top1ActualTag = null;
     let guerrasLogRaw = [];
     let historialGlobal = [];
     let controlGlobal = [];
@@ -755,6 +774,7 @@
           top1Tag = (j.tag || "").toUpperCase();
         }
       });
+      top1ActualTag = top1Tag;
 
       const cumplieron = base.filter(j => j.fame >= MINIMO_PUNTOS).length;
       const pendientes = base.length - cumplieron;
@@ -777,6 +797,9 @@
         if (sortMode === 'atk_asc') return atkA - atkB || a.fame - b.fame;
         return 0;
       });
+
+      // Guarda exactamente la lista filtrada y ordenada que ve el usuario
+      listaActualRenderizada = lista.slice();
 
       if (lista.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No hay jugadores en este filtro.</td></tr>`;
@@ -1073,29 +1096,34 @@
     }
 
     function copiarWhatsApp() {
-      const esDiaGuerra = actualizarBannerDia();
-      if (!esDiaGuerra) {
-        alert("Hoy es día de entrenamiento (los ataques son de jueves a domingo).");
-        return;
-      }
-      const faltantes = jugadoresGlobal
-        .filter(j => miembrosActualesSet.has((j.tag || "").toUpperCase()) && (j.decksUsedToday ?? 0) < 4)
-        .sort((a, b) => (a.decksUsedToday ?? 0) - (b.decksUsedToday ?? 0));
-
-      if (faltantes.length === 0) {
-        alert("¡Todos los miembros actuales ya gastaron sus 4 ataques de hoy!");
+      if (listaActualRenderizada.length === 0) {
+        alert("No hay jugadores en la lista actual para copiar.");
         return;
       }
 
-      let texto = `⚔️ *Ataques Pendientes Hoy - ${nombreClanGlobal}*\nPor favor hagan sus ataques de guerra:\n\n`;
-      faltantes.forEach(j => {
-        const hechos = j.decksUsedToday ?? 0;
-        const quedan = 4 - hechos;
-        texto += `• ${j.name} — ${hechos}/4 (le faltan ${quedan})\n`;
+      let filtroTexto = "Todos";
+      if (filtrosActual.size > 0) {
+        const partes = [];
+        if (filtrosActual.has('pendientes')) partes.push("Pendientes / Bajo");
+        if (filtrosActual.has('cumplieron')) partes.push("Cumplieron");
+        filtroTexto = partes.join(" / ");
+      }
+
+      const sortSelect = document.getElementById("sortActual");
+      const ordenTexto = sortSelect.options[sortSelect.selectedIndex].text;
+
+      let texto = `⚔️ *Guerra Actual - ${nombreClanGlobal}*\nFiltro: ${filtroTexto} | Orden: ${ordenTexto}\n\n`;
+      listaActualRenderizada.forEach((j, idx) => {
+        const tagUp = (j.tag || "").toUpperCase();
+        const estaEnClan = miembrosActualesSet.has(tagUp);
+        const estadoClan = estaEnClan ? "" : " (Salió)";
+        const corona = (top1ActualTag !== null && tagUp === top1ActualTag) ? "👑 " : "";
+        const ataquesHoy = j.decksUsedToday ?? 0;
+        texto += `${idx + 1}. ${corona}${j.name}${estadoClan} — ${j.fame.toLocaleString()} pts (${ataquesHoy}/4)\n`;
       });
 
       navigator.clipboard.writeText(texto).then(() => {
-        alert("Lista de ataques pendientes copiada para WhatsApp.");
+        alert("Lista actual copiada tal cual está filtrada y ordenada.");
       }).catch(() => {
         alert("No se pudo copiar automáticamente.");
       });
