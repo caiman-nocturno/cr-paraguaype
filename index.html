@@ -922,7 +922,6 @@
       menu.innerHTML = html;
       menu.classList.remove("hidden");
 
-      // Posicionar debajo del encabezado sin salirse de la pantalla
       const thRect = event.currentTarget.getBoundingClientRect();
       const menuRect = menu.getBoundingClientRect();
       let left = thRect.left;
@@ -1079,7 +1078,6 @@
       const esDiaGuerra = actualizarBannerDia();
       actualizarIndicadoresEncabezados();
 
-      // Para tarjetas de resumen y Top 1 se usa solo miembros activos
       const miembrosActivos = jugadoresGlobal.filter(j => miembrosActualesSet.has((j.tag || "").toUpperCase()));
       let top1Tag = null;
       let maxFame = 0;
@@ -1096,7 +1094,6 @@
       document.getElementById("countOk").textContent = cumplieron;
       document.getElementById("countPending").textContent = pendientes;
 
-      // Aplicar todos los filtros Excel
       let lista = jugadoresGlobal.filter(j => {
         const tagUp = (j.tag || "").toUpperCase();
         const enClanKey = miembrosActualesSet.has(tagUp) ? 'en_clan' : 'salio';
@@ -1111,7 +1108,6 @@
         return true;
       });
 
-      // Ordenar
       const dir = sortDirActual === 'desc' ? -1 : 1;
       lista.sort((a, b) => {
         if (sortColActual === 'name') return a.name.localeCompare(b.name) * dir;
@@ -1422,34 +1418,25 @@
         return;
       }
 
-      const nombresCol = { pts: "Puntos", atk: "Ataques Hoy", name: "Jugador", estado: "Estado" };
-      const ordenTexto = `${nombresCol[sortColActual]} (${sortDirActual === 'desc' ? 'mayor a menor' : 'menor a mayor'})`;
+      let subtitulo = "Lista de guerra:";
+      const soloSinCompletar = filtroAtaques.size > 0 && !filtroAtaques.has(4);
+      if (soloSinCompletar) {
+        subtitulo = "Faltan completar ataques hoy:";
+      }
 
-      let filtrosTxt = [];
-      if (filtroAtaques.size < 5) {
-        filtrosTxt.push("Ataques: " + Array.from(filtroAtaques).sort().map(n => `${n}/4`).join(", "));
-      }
-      if (filtroClan.size === 1) {
-        filtrosTxt.push(filtroClan.has('en_clan') ? "En clan" : "Salió");
-      }
-      if (filtroEstados.size < 4) {
-        const lbls = { cumplio: "Cumplió", pendiente: "Pendiente", no_llego: "No llegó", entrenamiento: "Entrenamiento" };
-        filtrosTxt.push("Estado: " + Array.from(filtroEstados).map(k => lbls[k]).join(", "));
-      }
-      const lineaFiltro = filtrosTxt.length > 0 ? filtrosTxt.join(" | ") : "Todos";
-
-      let texto = `⚔️ *Guerra Actual - ${nombreClanGlobal}*\nFiltro: ${lineaFiltro}\nOrden: ${ordenTexto}\n\n`;
+      let texto = `⚔️ *Guerra Actual - ${nombreClanGlobal}*\n${subtitulo}\n\n`;
       listaActualRenderizada.forEach((j, idx) => {
         const tagUp = (j.tag || "").toUpperCase();
         const estaEnClan = miembrosActualesSet.has(tagUp);
         const estadoClan = estaEnClan ? "" : " (Salió)";
         const corona = (top1ActualTag !== null && tagUp === top1ActualTag) ? "👑 " : "";
         const ataquesHoy = j.decksUsedToday ?? 0;
-        texto += `${idx + 1}. ${corona}${j.name}${estadoClan} — ${j.fame.toLocaleString()} pts (${ataquesHoy}/4)\n`;
+        const ptsTxt = j.fame > 0 ? ` · ${j.fame.toLocaleString()} pts` : "";
+        texto += `${idx + 1}. ${corona}${j.name}${estadoClan} (${ataquesHoy}/4${ptsTxt})\n`;
       });
 
       navigator.clipboard.writeText(texto).then(() => {
-        alert("Lista actual copiada tal cual está filtrada y ordenada.");
+        alert("Lista copiada con formato limpio para WhatsApp.");
       }).catch(() => {
         alert("No se pudo copiar automáticamente.");
       });
