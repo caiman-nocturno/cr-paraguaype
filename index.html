@@ -486,20 +486,30 @@
     let filtrosControl = new Set();  // vacío = Todos
 
     function actualizarBannerDia() {
-      // Resta 6h 35m para que el cambio de día coincida con el reinicio de guerra en el juego (~06:35 AM)
       const ahora = new Date();
+      const diaReal = ahora.getDay();
+      // Resta 6h 35m solo para determinar si la guerra está activa en el servidor
       const ajustado = new Date(ahora.getTime() - (6 * 60 + 35) * 60 * 1000);
-      const dia = ajustado.getDay();
+      const diaGuerra = ajustado.getDay();
+
       const nombres = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
       const banner = document.getElementById("dayBanner");
-      const esDiaGuerra = (dia === 4 || dia === 5 || dia === 6 || dia === 0);
+      const esDiaGuerra = (diaGuerra === 4 || diaGuerra === 5 || diaGuerra === 6 || diaGuerra === 0);
 
       if (esDiaGuerra) {
         banner.className = "day-banner day-war";
-        banner.textContent = `⚔️ Hoy es ${nombres[dia]} — ¡DÍA DE BATALLA ACTIVO! (Ataques: Jueves a Domingo)`;
+        if (diaReal === 1) {
+          banner.textContent = `⚔️ Hoy es ${nombres[diaReal]} — ¡Últimas horas de guerra! (termina a las 06:35 a.m.)`;
+        } else {
+          banner.textContent = `⚔️ Hoy es ${nombres[diaReal]} — ¡DÍA DE BATALLA ACTIVO! (Ataques: Jueves a Domingo)`;
+        }
       } else {
         banner.className = "day-banner day-train";
-        banner.textContent = `🛡️ Hoy es ${nombres[dia]} — Días de entrenamiento (Ataques oficiales: Jueves a Domingo)`;
+        if (diaReal === 4) {
+          banner.textContent = `🛡️ Hoy es ${nombres[diaReal]} — Días de entrenamiento (la guerra inicia a las 06:35 a.m.)`;
+        } else {
+          banner.textContent = `🛡️ Hoy es ${nombres[diaReal]} — Días de entrenamiento (Ataques oficiales: Jueves a Domingo)`;
+        }
       }
       return esDiaGuerra;
     }
