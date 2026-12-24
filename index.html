@@ -486,8 +486,10 @@
     let filtrosControl = new Set();  // vacío = Todos
 
     function actualizarBannerDia() {
-      const hoy = new Date();
-      const dia = hoy.getDay();
+      // Resta 6h 35m para que el cambio de día coincida con el reinicio de guerra en el juego (~06:35 AM)
+      const ahora = new Date();
+      const ajustado = new Date(ahora.getTime() - (6 * 60 + 35) * 60 * 1000);
+      const dia = ajustado.getDay();
       const nombres = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
       const banner = document.getElementById("dayBanner");
       const esDiaGuerra = (dia === 4 || dia === 5 || dia === 6 || dia === 0);
