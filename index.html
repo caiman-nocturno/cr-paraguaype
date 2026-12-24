@@ -39,6 +39,37 @@
       }
     }
 
+    /* Trineo de Santa volando por detrás cada 60 segundos */
+    .santa-sleigh {
+      position: fixed;
+      top: 18%;
+      left: -220px;
+      font-size: 2rem;
+      z-index: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      opacity: 0;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.55));
+      animation: flySanta 60s linear infinite;
+    }
+    @keyframes flySanta {
+      0% {
+        transform: translate(-10vw, 40px) scaleX(-1);
+        opacity: 0;
+      }
+      1% {
+        opacity: 0.85;
+      }
+      15% {
+        transform: translate(115vw, -60px) scaleX(-1);
+        opacity: 0.85;
+      }
+      16%, 100% {
+        transform: translate(115vw, -60px) scaleX(-1);
+        opacity: 0;
+      }
+    }
+
     .container {
       max-width: 1000px;
       margin: 0 auto;
@@ -492,6 +523,7 @@
 </head>
 <body>
   <div class="snow-container" id="snowContainer"></div>
+  <div class="santa-sleigh" aria-hidden="true">🎅🛷🦌🦌</div>
 
   <div class="container">
     <h1 id="clanName">Cargando clan...</h1>
