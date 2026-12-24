@@ -1143,13 +1143,13 @@
         return;
       }
       let texto = `🏆 *Rendimiento - ${nombreClanGlobal}* (Últimas ${guerrasAnalizadasCount} guerras)\n\n`;
-      historialGlobal.slice(0, 15).forEach((j, idx) => {
+      historialGlobal.forEach((j, idx) => {
         const estadoClan = j.enClan ? "" : " (Salió)";
         const corona = idx === 0 ? "👑 " : "";
         texto += `${idx + 1}. ${corona}${j.name}${estadoClan} — ${j.totalFame.toLocaleString()} pts (${j.vecesCumplio}/${j.guerras} cumpl.)\n`;
       });
       navigator.clipboard.writeText(texto).then(() => {
-        alert("Top de rendimiento copiado para WhatsApp.");
+        alert("Lista completa de rendimiento copiada para WhatsApp.");
       }).catch(() => alert("No se pudo copiar automáticamente."));
     }
 
