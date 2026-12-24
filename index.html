@@ -548,8 +548,8 @@
 
       <div class="cards">
         <div class="card"><h3>Puntos Clan</h3><p id="totalFame">-</p></div>
-        <div class="card"><h3>Cumplieron</h3><p id="countOk" style="color:#4ade80">-</p></div>
-        <div class="card"><h3>Pendientes</h3><p id="countPending" style="color:#facc15">-</p></div>
+        <div class="card"><h3>Cumplieron (4/4)</h3><p id="countOk" style="color:#4ade80">-</p></div>
+        <div class="card"><h3>Pendientes (Ataq.)</h3><p id="countPending" style="color:#facc15">-</p></div>
         <div class="card"><h3>Mínimo</h3><p id="minLabel">2,000</p></div>
       </div>
 
@@ -1145,7 +1145,8 @@
       });
       top1ActualTag = top1Tag;
 
-      const cumplieron = miembrosActivos.filter(j => j.fame >= MINIMO_PUNTOS).length;
+      // Cumplieron / Pendientes basado en ATAQUES HOY (4/4)
+      const cumplieron = miembrosActivos.filter(j => (j.decksUsedToday ?? 0) >= 4).length;
       const pendientes = miembrosActivos.length - cumplieron;
       document.getElementById("countOk").textContent = cumplieron;
       document.getElementById("countPending").textContent = pendientes;
