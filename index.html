@@ -389,6 +389,29 @@
       filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85));
     }
 
+    /* Rango y guerras debajo del nombre */
+    .player-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .player-role {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .role-leader { color: #fde047; }
+    .role-coleader { color: #38bdf8; }
+    .role-elder { color: #c084fc; }
+    .role-member { color: #94a3b8; }
+    .player-wars {
+      color: #cbd5e1;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
     .name-left { text-decoration: line-through; color: #94a3b8; }
     .badge {
       padding: 4px 9px;
@@ -691,6 +714,7 @@
       <div class="modal-header">
         <div>
           <h2 class="modal-title" id="mName">Jugador</h2>
+          <div id="mRole" class="player-role" style="margin-top:2px;"></div>
           <div id="mClanStatus" style="margin-top:6px;"></div>
         </div>
         <button class="modal-close" onclick="cerrarModal()">✕</button>
@@ -731,6 +755,9 @@
     let historialGlobal = [];
     let controlGlobal = [];
     let miembrosActualesSet = new Set();
+    let rolesMiembrosMap = {};
+    let guerrasHistorialMap = {};
+    let totalGuerrasLog = 0;
     let guerrasAnalizadasCount = 0;
     let nombreClanGlobal = "CR PARAGUAYPE";
     let esDiaGuerraGlobal = false;
@@ -752,6 +779,36 @@
         .replace(/\s+/g, " ")
         .trim();
       return limpio || String(nombre || "").trim();
+    }
+
+    function obtenerInfoRango(tagUp) {
+      const rawRole = rolesMiembrosMap[tagUp];
+      if (rawRole === "leader") return { label: "Líder", cls: "role-leader" };
+      if (rawRole === "coLeader") return { label: "Colíder", cls: "role-coleader" };
+      if (rawRole === "elder") return { label: "Veterano", cls: "role-elder" };
+      if (rawRole === "member") return { label: "Miembro", cls: "role-member" };
+      return null;
+    }
+
+    function obtenerTextoGuerras(tagUp) {
+      if (totalGuerrasLog === 0) return "";
+      const count = guerrasHistorialMap[tagUp] || 0;
+      if (count === 0) return "Nuevo";
+      if (count >= totalGuerrasLog && totalGuerrasLog >= 10) return `${count}+ guerras`;
+      return count === 1 ? "1 guerra" : `${count} guerras`;
+    }
+
+    function renderRangoHtml(tagUp) {
+      const info = obtenerInfoRango(tagUp);
+      const guerrasTxt = obtenerTextoGuerras(tagUp);
+      if (!info && !guerrasTxt) return "";
+      if (info && guerrasTxt) {
+        return `<span class="player-role ${info.cls}">${info.label} <span class="player-wars">· ${guerrasTxt}</span></span>`;
+      }
+      if (info) {
+        return `<span class="player-role ${info.cls}">${info.label}</span>`;
+      }
+      return `<span class="player-role player-wars">${guerrasTxt}</span>`;
     }
 
     function iniciarNieve() {
@@ -831,15 +888,16 @@
         .replace(/'/g, "&#39;");
     }
 
-    function renderNombre(nombre, esTop1, estaEnClan) {
+    function renderNombre(nombre, esTop1, estaEnClan, tagUp = "", claseTexto = "") {
       const seguro = escapeHtml(limpiarNombre(nombre));
+      let nameHtml = `<strong class="${claseTexto}">${seguro}</strong>`;
       if (esTop1 && estaEnClan) {
-        return `<span class="crown-name"><span class="crown-icon">👑</span><strong>${seguro}</strong></span>`;
+        nameHtml = `<span class="crown-name"><span class="crown-icon">👑</span><strong>${seguro}</strong></span>`;
+      } else if (esTop1 && !estaEnClan) {
+        nameHtml = `<span class="crown-name name-left"><span class="crown-icon">👑</span><strong>${seguro}</strong></span>`;
       }
-      if (esTop1 && !estaEnClan) {
-        return `<span class="crown-name name-left"><span class="crown-icon">👑</span><strong>${seguro}</strong></span>`;
-      }
-      return `<strong>${seguro}</strong>`;
+      const roleHtml = tagUp ? renderRangoHtml(tagUp) : "";
+      return `<div class="player-cell">${nameHtml}${roleHtml}</div>`;
     }
 
     function clasificarJugador3Sem(j) {
@@ -1078,10 +1136,15 @@
         }
 
         miembrosActualesSet = new Set();
+        rolesMiembrosMap = {};
         if (resMembers.ok) {
           const dataMembers = await resMembers.json();
           (dataMembers.items || []).forEach(m => {
-            if (m.tag) miembrosActualesSet.add(m.tag.toUpperCase());
+            if (m.tag) {
+              const t = m.tag.toUpperCase();
+              miembrosActualesSet.add(t);
+              rolesMiembrosMap[t] = m.role || "member";
+            }
           });
         }
 
@@ -1101,8 +1164,9 @@
           ...p,
           name: limpiarNombre(p.name)
         }));
-        renderTablaActual();
 
+        guerrasHistorialMap = {};
+        totalGuerrasLog = 0;
         if (resLog.ok) {
           const dataLog = await resLog.json();
           guerrasLogRaw = (dataLog.items || []).map(g => ({
@@ -1118,6 +1182,23 @@
               } : s.clan
             }))
           }));
+
+          const tagObjetivo = CLAN_TAG.toUpperCase();
+          guerrasLogRaw.forEach(guerra => {
+            const standing = (guerra.standings || []).find(
+              s => s.clan && s.clan.tag.toUpperCase() === tagObjetivo
+            );
+            if (!standing || !standing.clan.participants) return;
+            totalGuerrasLog++;
+            standing.clan.participants.forEach(p => {
+              const t = (p.tag || "").toUpperCase();
+              if (t) guerrasHistorialMap[t] = (guerrasHistorialMap[t] || 0) + 1;
+            });
+          });
+        }
+
+        renderTablaActual();
+        if (guerrasLogRaw.length > 0) {
           procesarControl3Guerras();
           renderHistorial();
         }
@@ -1202,7 +1283,7 @@
         tr.onclick = () => abrirFichaJugador(tagUp, j.name);
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td class="${!estaEnClan ? 'name-left' : ''}">${renderNombre(j.name, esTop1, estaEnClan)}</td>
+          <td class="${!estaEnClan ? 'name-left' : ''}">${renderNombre(j.name, esTop1, estaEnClan, tagUp)}</td>
           <td>${badgeClan(estaEnClan)}</td>
           <td>${ataquesHoy} / 4</td>
           <td>${j.fame.toLocaleString()}</td>
@@ -1330,7 +1411,7 @@
         tr.className = "clickable" + (!j.enClan ? " left-clan" : "");
         tr.onclick = () => abrirFichaJugador(j.tag, j.name);
         tr.innerHTML = `
-          <td class="${!j.enClan ? 'name-left' : claseTexto}">${escapeHtml(limpiarNombre(j.name))}</td>
+          <td class="${!j.enClan ? 'name-left' : ''}">${renderNombre(j.name, false, j.enClan, j.tag, claseTexto)}</td>
           <td>${badgeClan(j.enClan)}</td>
           <td><strong>${j.faltas} / ${jugadas}</strong></td>
           <td>${detalles}</td>
@@ -1402,7 +1483,7 @@
         tr.onclick = () => abrirFichaJugador(j.tag, j.name);
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td class="${!j.enClan ? 'name-left' : ''}">${renderNombre(j.name, esTop1, j.enClan)}</td>
+          <td class="${!j.enClan ? 'name-left' : ''}">${renderNombre(j.name, esTop1, j.enClan, j.tag)}</td>
           <td>${badgeClan(j.enClan)}</td>
           <td>${j.guerras}</td>
           <td><strong>${j.totalFame.toLocaleString()}</strong></td>
@@ -1440,6 +1521,19 @@
 
       const nombre = limpiarNombre((ctrl && ctrl.name) || fallbackName || tagUp);
       document.getElementById("mName").textContent = nombre;
+      const roleInfo = obtenerInfoRango(tagUp);
+      const guerrasTxt = obtenerTextoGuerras(tagUp);
+      const mRole = document.getElementById("mRole");
+      if (roleInfo && guerrasTxt) {
+        mRole.innerHTML = `${roleInfo.label} <span class="player-wars">· ${guerrasTxt}</span>`;
+        mRole.className = "player-role " + roleInfo.cls;
+      } else if (roleInfo) {
+        mRole.textContent = roleInfo.label;
+        mRole.className = "player-role " + roleInfo.cls;
+      } else {
+        mRole.textContent = guerrasTxt;
+        mRole.className = "player-role player-wars";
+      }
       document.getElementById("mClanStatus").innerHTML = badgeClan(estaEnClan);
 
       let badgeHtml = `<span class="badge out">❔ Sin datos</span>`;
